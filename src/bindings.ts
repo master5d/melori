@@ -5,8 +5,35 @@
 
 
 export const commands = {
+async namesKeyStatus() : Promise<NamesKeyStatus> {
+    return await TAURI_INVOKE("names_key_status");
+},
+async namesKeyExport(password: string, path: string) : Promise<Result<null, string>> {
+    try { return { status: "ok", data: await TAURI_INVOKE("names_key_export", { password, path }) }; }
+    catch (e) { return { status: "error", error: e as any }; }
+},
+async namesKeyImport(password: string, path: string) : Promise<Result<null, string>> {
+    try { return { status: "ok", data: await TAURI_INVOKE("names_key_import", { password, path }) }; }
+    catch (e) { return { status: "error", error: e as any }; }
+},
 async engineStatus() : Promise<EngineStatus> {
     return await TAURI_INVOKE("engine_status");
+},
+async storageStatus() : Promise<Result<StorageStatus, string>> {
+    try { return { status: "ok", data: await TAURI_INVOKE("storage_status") }; }
+    catch (e) { return { status: "error", error: e as any }; }
+},
+async storageProbe(path: string) : Promise<Result<StorageProbe, string>> {
+    try { return { status: "ok", data: await TAURI_INVOKE("storage_probe", { path }) }; }
+    catch (e) { return { status: "error", error: e as any }; }
+},
+async storageConfirm(ackUnencrypted: boolean, ackCloud: boolean) : Promise<Result<null, string>> {
+    try { return { status: "ok", data: await TAURI_INVOKE("storage_confirm", { ackUnencrypted, ackCloud }) }; }
+    catch (e) { return { status: "error", error: e as any }; }
+},
+async storageMove(path: string, ackUnencrypted: boolean, ackCloud: boolean, useExisting: boolean) : Promise<Result<StorageMoveResult, string>> {
+    try { return { status: "ok", data: await TAURI_INVOKE("storage_move", { path, ackUnencrypted, ackCloud, useExisting }) }; }
+    catch (e) { return { status: "error", error: e as any }; }
 },
 async engineRequest(method: string, path: string, body: string | null) : Promise<Result<string, string>> {
     try {
@@ -1287,6 +1314,25 @@ async cancelFileTranscription() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async mediaCreatedAt(path: string) : Promise<string | null> {
+    return await TAURI_INVOKE("media_created_at", { path });
+},
+async fileMtimeMs(path: string) : Promise<Result<number, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("file_mtime_ms", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async fileSha256(path: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("file_sha256", { path }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async ttsListVoices() : Promise<Result<VoiceInfo[], string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("tts_list_voices") };
@@ -1528,7 +1574,8 @@ meetingStateEvent: MeetingStateEvent,
 meetingVoiceEvent: MeetingVoiceEvent,
 meetingSilenceEvent: MeetingSilenceEvent,
 meetingShortcutEvent: MeetingShortcutEvent,
-segmentEvent: SegmentEvent
+segmentEvent: SegmentEvent,
+storageMoveEvent: StorageMoveEvent
 }>({
 councilEvent: "council-event",
 historyUpdatePayload: "history-update-payload",
@@ -1536,7 +1583,8 @@ meetingStateEvent: "meeting-state-event",
 meetingVoiceEvent: "meeting-voice-event",
 meetingSilenceEvent: "meeting-silence-event",
 meetingShortcutEvent: "meeting-shortcut-event",
-segmentEvent: "segment-event"
+segmentEvent: "segment-event",
+storageMoveEvent: "storage-move-event"
 })
 
 /** user-defined constants **/
@@ -1614,6 +1662,11 @@ export type CustomSounds = { start: boolean; stop: boolean }
  */
 export type DeviceFactsPayload = { name: string; sample_rate: number; channels: number; sample_format: string }
 export type EngineStatus = { state: string; url: string | null; disk_encryption: string | null }
+export type NamesKeyStatus = { ok: boolean; weak_store: boolean }
+export type StorageStatus = { path: string; chosen: boolean; default_path: string; overridden_by_env: boolean }
+export type StorageProbe = { encryption: string; writable: boolean; free_bytes: number; melori_clients: number | null; cloud: string | null }
+export type StorageMoveResult = { moved_files: number; old_in_trash: boolean; old_left_at: string | null }
+export type StorageMoveEvent = { stage: string; done: number; total: number }
 export type EngineType = "Whisper" | "Parakeet" | "Moonshine" | "MoonshineStreaming" | "SenseVoice" | "GigaAM" | "Canary" | "Cohere" | "PiperTts" | "SupertonicTts" | "KittenTts"
 export type GpuDeviceOption = { id: number; name: string; total_vram_mb: number }
 export type HistoryEntry = { id: number; file_name: string; timestamp: number; saved: boolean; title: string; transcription_text: string; post_processed_text: string | null; post_process_prompt: string | null; post_process_requested: boolean; duration_ms: number | null; coach_metrics: string | null }

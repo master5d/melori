@@ -1,17 +1,17 @@
 {
   "retained": true,
   "session": {
-    "id": "2026-09-29-01",
+    "id": "2026-10-01-01",
     "client": "anna",
-    "date": "2026-09-29",
-    "created": "2026-09-29T16:55:43",
+    "date": "2026-10-01",
+    "created": "2026-10-01T14:58:22",
     "status": "closed",
     "meeting_type": "session",
     "note": "# Session\n\nText.",
     "runs": [
       {
         "index": 1,
-        "timestamp": "2026-09-29T16:55:43",
+        "timestamp": "2026-10-01T14:58:22",
         "mode": "practitioner",
         "specialist_ids": ["cbt"],
         "result": {
@@ -47,7 +47,7 @@
     "notes": [
       {
         "n": 1,
-        "created": "2026-09-29T16:55:43",
+        "created": "2026-10-01T14:58:22",
         "author": "model",
         "template_id": "dap",
         "parent": null,
@@ -55,7 +55,7 @@
       },
       {
         "n": 2,
-        "created": "2026-09-29T16:55:43",
+        "created": "2026-10-01T14:58:22",
         "author": "practitioner",
         "template_id": "free",
         "parent": null,
@@ -64,7 +64,7 @@
     ],
     "asks": [
       {
-        "at": "2026-09-29T16:55:43",
+        "at": "2026-10-01T14:58:22",
         "elapsed_ms": 100,
         "kind": "free",
         "question": "What was discussed?",

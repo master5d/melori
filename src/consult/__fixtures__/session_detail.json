@@ -1,9 +1,9 @@
 {
   "session": {
-    "id": "2026-09-29-01",
+    "id": "2026-10-01-01",
     "client": "anna",
-    "date": "2026-09-29",
-    "created": "2026-09-29T16:55:43",
+    "date": "2026-10-01",
+    "created": "2026-10-01T14:58:22",
     "status": "open",
     "meeting_type": "session",
     "template_id": null,
@@ -21,7 +21,7 @@
   ],
   "note": {
     "n": 1,
-    "created": "2026-09-29T16:55:43",
+    "created": "2026-10-01T14:58:22",
     "author": "model",
     "template_id": "dap",
     "sections": [
@@ -48,7 +48,7 @@
   "versions": [
     {
       "n": 1,
-      "created": "2026-09-29T16:55:43",
+      "created": "2026-10-01T14:58:22",
       "author": "model",
       "template_id": "dap",
       "parent": null,
@@ -68,7 +68,7 @@
     "body": "Договорились о следующем шаге.",
     "author": "model",
     "from_note": 1,
-    "created": "2026-09-29T16:55:43",
+    "created": "2026-10-01T14:58:22",
     "provenance": {
       "model": "local",
       "endpoint_local": true,
@@ -81,7 +81,7 @@
   },
   "asks": [
     {
-      "at": "2026-09-29T16:55:43",
+      "at": "2026-10-01T14:58:22",
       "elapsed_ms": 100,
       "kind": "free",
       "question": "What was discussed?",

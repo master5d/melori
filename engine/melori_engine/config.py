@@ -28,6 +28,7 @@ class Settings:
     llm_model: str
     corpus_dir: Path | None
     embed_model: str = ""
+    names_key: bytes | None = None
 
     @property
     def clients_root(self) -> Path:
@@ -39,6 +40,11 @@ class Settings:
         if len(token) < 16:
             raise ConfigError("MELORI_ENGINE_TOKEN missing or shorter than 16 chars")
         corpus = os.environ.get("MELORI_CORPUS_DIR", "").strip()
+        encoded_key = os.environ.get("MELORI_NAMES_KEY", "").strip()
+        try:
+            names_key = __import__("base64").b64decode(encoded_key, validate=True) if encoded_key else None
+        except Exception:
+            names_key = None
         return cls(
             token=token,
             port=int(os.environ.get("MELORI_ENGINE_PORT", "8765")),
@@ -48,4 +54,5 @@ class Settings:
             llm_model=os.environ.get("MELORI_LLM_MODEL", "local"),
             embed_model=os.environ.get("MELORI_EMBED_MODEL", "").strip(),
             corpus_dir=Path(corpus) if corpus else None,
+            names_key=names_key if names_key and len(names_key) == 32 else None,
         )

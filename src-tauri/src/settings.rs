@@ -341,6 +341,7 @@ pub fn get_default_settings() -> AppSettings {
         llm_model: String::new(),
         corpus_dir: String::new(),
         llm_embed_model: String::new(),
+        consult_data_dir: String::new(),
     }
 }
 

@@ -60,10 +60,14 @@ export function ClientsPage() {
   } | null>(null);
   const [newClient, setNewClient] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [storage, setStorage] = useState<Awaited<
+    ReturnType<typeof commands.storageStatus>
+  > | null>(null);
   const [details, setDetails] = useState<Record<string, ClientDetail | null>>(
     {},
   );
   const load = async () => {
+    setStorage(await commands.storageStatus().catch(() => null));
     let status: { state: string; disk_encryption: string | null } | null = null;
     try {
       status = await commands.engineStatus();
@@ -210,6 +214,11 @@ export function ClientsPage() {
         role="status"
       >
         <span>{t(`consult.journal.engine.${engine}`)}</span>
+        {storage?.status === "ok" && !storage.data.chosen && (
+          <span className="text-warn">
+            {t("settings.melori.storage.notChosen")}
+          </span>
+        )}
         <span>{t(`consult.journal.disk.${diskEncryption ?? "unknown"}`)}</span>
         {health && (
           <span className={health.llm_local ? undefined : "text-warn"}>

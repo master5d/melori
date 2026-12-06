@@ -1,5 +1,11 @@
+import base64
 import json
 import logging
+import zipfile
+from io import BytesIO
+from fastapi.testclient import TestClient
+from melori_engine.app import create_app
+from melori_engine.config import Settings
 
 ALL = ["transcript", "video", "council", "retain"]
 
@@ -16,10 +22,150 @@ def sse_events(text):
         out.append((lines["event"], json.loads(lines["data"])))
     return out
 
+
+def test_name_map_routes_keep_labels_and_ignored_status(tmp_path):
+    base = Settings(token="t" * 32, port=0, data_dir=tmp_path / "data",
+                    llm_base_url="http://127.0.0.1:11434/v1", llm_model="local", corpus_dir=None,
+                    names_key=b"k" * 32)
+    with TestClient(create_app(base, llm=object())) as c:
+        c.headers.update({"X-Melori-Token": "t" * 32})
+        client = mk(c)
+        cid = client["id"]
+        first = c.get(f"/api/clients/{cid}/names").json()
+        assert first["key"] == "ok" and first["entries"][0]["label"] == "⟦Клиент⟧"
+        updated = c.put(f"/api/clients/{cid}/names", json={"entries": [
+            {"real": "Анна", "kind": "client", "status": "confirmed"},
+            {"real": "Борис", "kind": "person", "status": "ignored"},
+        ]}).json()
+        assert updated["entries"][0]["label"] == "⟦Клиент⟧"
+        assert c.post(f"/api/clients/{cid}/names:scan").json() == {"added": 0}
+        assert c.get(f"/api/clients/{cid}/names").json()["entries"][1]["status"] == "ignored"
+
+
+def test_cloud_model_is_blocked_without_a_name_key(tmp_path):
+    settings = Settings(token="t" * 32, port=0, data_dir=tmp_path / "data",
+                        llm_base_url="http://api.example.com/v1", llm_model="cloud", corpus_dir=None)
+    class Cloud:
+        calls = []
+        def complete(self, messages, response_format=None):
+            self.calls.append(messages)
+            return "ok"
+    cloud = Cloud()
+    with TestClient(create_app(settings, llm=cloud)) as c:
+        c.headers.update({"X-Melori-Token": "t" * 32})
+        client = mk(c)
+        assert c.post(f"/api/clients/{client['id']}/chats", json={"question": "Анна"}).status_code == 503
+        assert cloud.calls == []
+
+
+def encoded_docx(text="Анна: важный разговор\nЯ: да", created="2024-03-14T10:00:00Z"):
+    parts = []
+    for line in text.splitlines():
+        parts.append(f'<w:p><w:r><w:t>{line}</w:t></w:r></w:p>')
+    document = f'<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>{"".join(parts)}</w:body></w:document>'
+    core = f'<?xml version="1.0"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dcterms="http://purl.org/dc/terms/"><dcterms:created>{created}</dcterms:created></cp:coreProperties>'
+    buf = BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr("word/document.xml", document)
+        archive.writestr("docProps/core.xml", core)
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def import_preview(client, cid, filename="archive.docx", content=None, mtime=None, me=None):
+    body = {"filename": filename, "content_base64": content or encoded_docx()}
+    if mtime is not None:
+        body["file_mtime_ms"] = mtime
+    if me is not None:
+        body["me"] = me
+    return client.post(f"/api/clients/{cid}/import:preview", json=body)
+
 def test_create_and_list(client):
     c = mk(client)
     assert c["id"] == "anna" and c["consent"]["active"] is True
     assert [x["id"] for x in client.get("/api/clients").json()] == ["anna"]
+
+
+def test_storage_probe_requires_token_and_path(client, settings, tmp_path):
+    result = client.get("/api/storage/probe", params={"path": str(tmp_path)})
+    assert result.status_code == 200
+    assert {"encryption", "writable", "free_bytes", "melori_clients", "cloud"} <= result.json().keys()
+    client.headers.pop("X-Melori-Token")
+    assert client.get("/api/storage/probe", params={"path": str(tmp_path)}).status_code == 401
+    client.headers["X-Melori-Token"] = "t" * 32
+    assert client.get("/api/storage/probe").status_code == 422
+
+
+def test_import_requires_retain(client):
+    c = mk(client, perms=["transcript"])
+    preview = import_preview(client, c["id"])
+    assert preview.status_code == 200
+    payload = preview.json()
+    response = client.post(f"/api/clients/{c['id']}/sessions:import", json={
+        "filename": "archive.docx", "sha256": payload["sha256"], "date": payload["date"],
+        "kind": payload["kind"], "segments": payload["segments"],
+        "source_meta": {"date_source": payload["date_source"]},
+    })
+    assert response.status_code == 403
+
+
+def test_duplicate_through_md_and_docx(client):
+    c = mk(client)
+    preview = import_preview(client, c["id"])
+    p = preview.json()
+    imported = client.post(f"/api/clients/{c['id']}/sessions:import", json={
+        "filename": "archive.docx", "sha256": p["sha256"], "date": p["date"], "kind": "docx",
+        "segments": p["segments"], "source_meta": {"date_source": p["date_source"]}})
+    assert imported.status_code == 200
+    md = "---\nsource_sha256: %s\nsource_created: 2024-03-14\nsource_kind: docx\n---\nАнна: важный разговор\nЯ: да\n" % p["sha256"]
+    md_preview = import_preview(client, c["id"], "renamed.md", base64.b64encode(md.encode()).decode())
+    assert md_preview.status_code == 200 and md_preview.json()["duplicate"] is True
+    duplicate = client.post(f"/api/clients/{c['id']}/sessions:import", json={
+        "filename": "renamed.md", "sha256": p["sha256"], "date": "2024-03-14", "kind": "md",
+        "segments": md_preview.json()["segments"], "source_meta": {"date_source": "document"}})
+    assert duplicate.status_code == 409
+
+
+def test_import_takes_the_next_number_of_the_day(client):
+    c = mk(client)
+    first = import_preview(client, c["id"], "2024-03-14 first.docx").json()
+    body = {"filename": "first.docx", "sha256": first["sha256"], "date": "2024-03-14", "kind": "docx",
+            "segments": first["segments"], "source_meta": {"date_source": "name"}}
+    assert client.post(f"/api/clients/{c['id']}/sessions:import", json=body).json()["id"] == "2024-03-14-01"
+    second = dict(body, filename="second.docx", sha256="b" * 64)
+    result = client.post(f"/api/clients/{c['id']}/sessions:import", json=second)
+    assert result.status_code == 200 and result.json()["id"] == "2024-03-14-02" and result.json()["status"] == "closed"
+
+
+def test_broken_docx_is_422(client):
+    c = mk(client)
+    response = import_preview(client, c["id"], content=base64.b64encode(b"not a zip").decode())
+    assert response.status_code == 422
+
+
+def test_md_without_frontmatter_uses_name_or_mtime_and_needs_check(client):
+    c = mk(client)
+    response = import_preview(client, c["id"], "2024-03-14 notes.md", base64.b64encode("Анна: текст\nЯ: ответ\n".encode()).decode())
+    assert response.status_code == 200
+    assert response.json()["date"] == "2024-03-14" and response.json()["date_source"] == "name" and response.json()["needs_check"] is True
+
+
+def test_future_date_is_422(client):
+    c = mk(client)
+    response = import_preview(client, c["id"], "2099-01-01 notes.md", base64.b64encode("Анна: текст\nЯ: ответ\n".encode()).decode())
+    assert response.status_code == 422
+
+
+def test_imported_session_is_visible_in_client_and_search(client):
+    c = mk(client)
+    preview = import_preview(client, c["id"], "2024-03-14 archive.docx").json()
+    result = client.post(f"/api/clients/{c['id']}/sessions:import", json={
+        "filename": "archive.docx", "sha256": preview["sha256"], "date": preview["date"], "kind": "docx",
+        "segments": preview["segments"], "source_meta": {"date_source": preview["date_source"]}})
+    assert result.status_code == 200
+    assert result.json()["status"] == "closed"
+    detail = client.get(f"/api/clients/{c['id']}").json()
+    assert detail["sessions"][0]["date"] == "2024-03-14"
+    assert client.get(f"/api/clients/{c['id']}/search", params={"q": "важный", "mode": "words"}).json()["results"]
 
 
 def test_search_words_uses_client_index(client):

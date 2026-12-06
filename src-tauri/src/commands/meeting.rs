@@ -568,18 +568,41 @@ pub async fn analyze_meeting(
         return Err("nothing to analyze yet".into());
     }
 
+    let binding = app.state::<melori_consult::client_meeting::ClientBinding>();
+    if melori_consult::analysis_policy::via_engine(binding.get().as_ref()) {
+        let engine = app.state::<Arc<crate::consult::engine::EngineManager>>();
+        let permissions =
+            crate::consult::client_meeting::bound_client_permissions(&engine, &binding).await?;
+        melori_consult::analysis_policy::analysis_allowed(permissions.as_deref())?;
+        let mode_name = match mode {
+            AnalysisMode::Business => "business",
+            AnalysisMode::Session => "session",
+        };
+        let segments =
+            crate::consult::client_meeting::segments_json(&sess.snapshot().segments, &[]);
+        let fields =
+            crate::consult::client_meeting::analyze(&engine, &binding, mode_name, &segments)
+                .await
+                .map_err(|error| {
+                    if error == "names_unavailable" {
+                        "names_unavailable".to_string()
+                    } else {
+                        error
+                    }
+                })?;
+        return parse_analysis(
+            mode,
+            &serde_json::to_string(&fields).map_err(|e| e.to_string())?,
+        );
+    }
+
     // melori's LLM (Settings → Engine and language model), not echo's post-processing
-    // provider; a client meeting needs the client's `council` consent first.
+    // provider. Unbound business meetings use this legacy direct path.
     let settings = crate::settings::get_settings(&app);
     let (base_url, model) = melori_consult::analysis_policy::analysis_target(
         &settings.llm_base_url,
         &settings.llm_model,
     )?;
-    let engine = app.state::<Arc<crate::consult::engine::EngineManager>>();
-    let binding = app.state::<melori_consult::client_meeting::ClientBinding>();
-    let permissions =
-        crate::consult::client_meeting::bound_client_permissions(&engine, &binding).await?;
-    melori_consult::analysis_policy::analysis_allowed(permissions.as_deref())?;
     let provider = echo_config::PostProcessProvider {
         id: "melori".into(),
         label: "melori".into(),

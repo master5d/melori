@@ -2,7 +2,7 @@
   "results": [
     {
       "chunk_id": 2,
-      "session_id": "2026-09-29-01",
+      "session_id": "2026-10-01-01",
       "kind": "note",
       "label": "Заметка",
       "start_ms": null,
@@ -11,7 +11,7 @@
     },
     {
       "chunk_id": 1,
-      "session_id": "2026-09-29-01",
+      "session_id": "2026-10-01-01",
       "kind": "transcript",
       "label": "",
       "start_ms": 0,

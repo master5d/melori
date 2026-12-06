@@ -18,6 +18,8 @@ import emailDraft from "./__fixtures__/email_draft.json";
 import search from "./__fixtures__/search.json";
 import chat from "./__fixtures__/chat.json";
 import recap from "./__fixtures__/recap.json";
+import importPreview from "./__fixtures__/import_preview.json";
+import names from "./__fixtures__/names.json";
 
 vi.mock("@/bindings", () => ({
   commands: {
@@ -46,6 +48,16 @@ describe("consultApi engine contract", () => {
     expect(engineRequest).toHaveBeenLastCalledWith(
       "GET",
       "/api/clients/anna",
+      null,
+    );
+  });
+
+  it("preserves the names map contract", async () => {
+    respond(names);
+    expect(await consultApi.names("anna")).toEqual(names);
+    expect(engineRequest).toHaveBeenLastCalledWith(
+      "GET",
+      "/api/clients/anna/names",
       null,
     );
   });
@@ -202,6 +214,49 @@ describe("consultApi engine contract", () => {
     expect(await consultApi.recap("anna")).toEqual(recap);
     respond(recap);
     expect(await consultApi.generateRecap("anna")).toEqual(recap);
+  });
+  it("preserves archive import preview and import payload contracts", async () => {
+    respond(importPreview);
+    expect(
+      await consultApi.importPreview("anna", {
+        filename: "2024-03-14.docx",
+        content_base64: "AAEC",
+        file_mtime_ms: 1720000000000,
+        me: "Я",
+      }),
+    ).toEqual(importPreview);
+    expect(engineRequest).toHaveBeenLastCalledWith(
+      "POST",
+      "/api/clients/anna/import:preview",
+      JSON.stringify({
+        filename: "2024-03-14.docx",
+        content_base64: "AAEC",
+        file_mtime_ms: 1720000000000,
+        me: "Я",
+      }),
+    );
+
+    respond({});
+    await consultApi.importSession("anna", {
+      filename: "2024-03-14.docx",
+      sha256: importPreview.sha256,
+      date: importPreview.date,
+      kind: importPreview.kind,
+      segments: importPreview.segments,
+      source_meta: { date_source: importPreview.date_source },
+    });
+    expect(engineRequest).toHaveBeenLastCalledWith(
+      "POST",
+      "/api/clients/anna/sessions:import",
+      JSON.stringify({
+        filename: "2024-03-14.docx",
+        sha256: importPreview.sha256,
+        date: importPreview.date,
+        kind: importPreview.kind,
+        segments: importPreview.segments,
+        source_meta: { date_source: importPreview.date_source },
+      }),
+    );
   });
 });
 

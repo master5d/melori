@@ -21,6 +21,7 @@ import { useSettings } from "./hooks/useSettings";
 import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
+import { DataLocationDialog } from "./consult/storage/DataLocationDialog";
 
 import { OnboardingWizard } from "./onboarding/OnboardingWizard";
 import { isOnboardingDone } from "./onboarding/wizardLogic";
@@ -78,11 +79,21 @@ function App() {
   // module's workspace instead.
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [showWizard, setShowWizard] = useState(false);
+  // Where client data lives: asked once per launch until chosen; "later" hides it for this launch.
+  const [storage, setStorage] = useState<{
+    chosen: boolean;
+    path: string;
+  } | null>(null);
+  const [storageLater, setStorageLater] = useState(false);
 
   useEffect(() => {
     if (!isOnboardingDone(window.localStorage)) {
       setShowWizard(true);
     }
+    void commands.storageStatus().then((result) => {
+      if (result.status === "ok")
+        setStorage({ chosen: result.data.chosen, path: result.data.path });
+    });
   }, []);
 
   // The Settings overlay covers the still-mounted shell (Task 1). Mark the
@@ -404,6 +415,14 @@ function App() {
             if (section) setCurrentSection(section as SidebarSection);
             setSettingsOpen(true);
           }}
+        />
+      )}
+      {!showWizard && storage && !storage.chosen && !storageLater && (
+        <DataLocationDialog
+          firstRun
+          current={storage.path}
+          onDone={() => setStorage({ ...storage, chosen: true })}
+          onClose={() => setStorageLater(true)}
         />
       )}
     </div>

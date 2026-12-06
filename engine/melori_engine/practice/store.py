@@ -332,12 +332,8 @@ def open_session(root, client_id: str, *, date: str, meeting_type: str) -> Sessi
     _date.fromisoformat(date)
     d = _sessions_dir(root, client_id)
     d.mkdir(parents=True, exist_ok=True)
-    n = 1
-    while (d / f"{date}-{n:02d}").exists() or (d / f"{date}-{n:02d}.md").exists():
-        n += 1
-    if n > 99:
-        raise StoreError("too many sessions on one day")
-    s = Session(id=f"{date}-{n:02d}", client=client_id, date=date,
+    sid = next_session_id(root, client_id, date)
+    s = Session(id=sid, client=client_id, date=date,
                 created=datetime.now().isoformat(timespec="seconds"), status="open",
                 meeting_type=meeting_type, note="", runs=[], template_id=get_client(root, client_id).template_id)
     sd = session_store.session_dir(root, client_id, s.id)
@@ -347,6 +343,20 @@ def open_session(root, client_id: str, *, date: str, meeting_type: str) -> Sessi
                                   "template_id": s.template_id, "duration_ms": 0, "language": None})
     session_store.rebuild_session_md(sd, get_client(root, client_id).alias)
     return s
+
+
+def next_session_id(root, client_id: str, date: str) -> str:
+    """Return the next unused numbered session id for a calendar date."""
+    _check_client_id(client_id)
+    _date.fromisoformat(date)
+    d = _sessions_dir(root, client_id)
+    d.mkdir(parents=True, exist_ok=True)
+    n = 1
+    while (d / f"{date}-{n:02d}").exists() or (d / f"{date}-{n:02d}.md").exists():
+        n += 1
+    if n > 99:
+        raise StoreError("too many sessions on one day")
+    return f"{date}-{n:02d}"
 
 
 def close_session(root, client_id: str, session_id: str, *, note: str) -> tuple[Session | None, bool]:

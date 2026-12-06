@@ -3,6 +3,8 @@ import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { consultApi, type Health } from "@/consult/api";
 import { useSettings } from "@/hooks/useSettings";
+import { DataLocationSettings } from "./DataLocationSettings";
+import { NamesKeySettings } from "./NamesKeySettings";
 
 const fieldClass =
   "w-full border-0 border-b-2 border-edge-strong bg-transparent px-0 py-2 font-mono text-sm text-primary outline-none focus:border-accent";
@@ -122,6 +124,8 @@ export const EngineSettings: React.FC = () => {
         </p>
       </section>
       <section className="space-y-6">
+        <DataLocationSettings />
+        <NamesKeySettings />
         <PrivacySettings />
         <AppearanceSettings />
       </section>

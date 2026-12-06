@@ -36,7 +36,7 @@ fn no_window_command(program: &str) -> Command {
 /// Locate the ffmpeg executable. Tries PATH first, then common package-manager
 /// install locations on Windows (WinGet links dir, Chocolatey, Scoop) so the
 /// GUI app works even when it was launched before the PATH update took effect.
-fn find_ffmpeg() -> Option<String> {
+pub(crate) fn find_ffmpeg() -> Option<String> {
     // Fast path: already on PATH.
     let ok = no_window_command("ffmpeg")
         .arg("-version")

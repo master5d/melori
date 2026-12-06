@@ -163,6 +163,45 @@ pub async fn ask(
     })
 }
 
+pub async fn analyze(
+    engine: &EngineManager,
+    binding: &ClientBinding,
+    mode: &str,
+    segments: &[serde_json::Value],
+) -> Result<serde_json::Map<String, serde_json::Value>, String> {
+    let active = binding
+        .get()
+        .ok_or_else(|| "no client meeting binding".to_string())?;
+    let (url, token) = engine_endpoint(
+        engine,
+        &format!(
+            "/api/clients/{}/sessions/{}/analysis",
+            path_segment(&active.client_id),
+            path_segment(&active.session_id)
+        ),
+    )?;
+    let response = generation_client()?
+        .post(url)
+        .header("X-Melori-Token", token)
+        .json(&serde_json::json!({ "mode": mode, "segments": segments }))
+        .send()
+        .await
+        .map_err(|e| format!("engine unavailable: {e}"))?;
+    let status = response.status().as_u16();
+    let body = response
+        .text()
+        .await
+        .map_err(|e| format!("engine response unreadable: {e}"))?;
+    map_status(status, &body)?;
+    let parsed: serde_json::Value =
+        serde_json::from_str(&body).map_err(|e| format!("engine response invalid: {e}"))?;
+    parsed
+        .get("fields")
+        .and_then(serde_json::Value::as_object)
+        .cloned()
+        .ok_or_else(|| "engine response invalid: missing fields".to_string())
+}
+
 fn engine_endpoint(engine: &EngineManager, path: &str) -> Result<(String, String), String> {
     let base = engine
         .url()

@@ -297,6 +297,82 @@
   },
   "settings": {
     "melori": {
+      "storage": {
+        "title": "Client data location",
+        "description": "Choose where melori keeps client data. An encrypted disk is best.",
+        "choose": "Choose a folder…",
+        "change": "Change location",
+        "checking": "Checking…",
+        "ackUnencrypted": "I understand this disk is not encrypted",
+        "ackCloud": "I understand this data will be sent to {{provider}}; PHI requires a BAA",
+        "envOverride": "Location is set by MELORI_DATA_DIR",
+        "notChosen": "Client data location not chosen",
+        "encryption": {
+          "on": "Disk encrypted",
+          "off": "Disk is not encrypted",
+          "unknown": "Disk encryption could not be determined"
+        },
+        "cloud": {
+          "onedrive": "OneDrive",
+          "dropbox": "Dropbox",
+          "google-drive": "Google Drive",
+          "icloud": "iCloud Drive"
+        },
+        "progress": {
+          "copy": "Files moved: {{done}} of {{total}}",
+          "failed": "The move failed",
+          "done": "Move complete",
+          "switch": "Switching the location…",
+          "check": "Checking…",
+          "stop": "Stopping the engine…",
+          "verify": "Verifying the copy…",
+          "start": "Starting the engine in the new place…",
+          "trash": "Moving the old data to the Trash…"
+        },
+        "currentLabel": "Now:",
+        "chooseOther": "Choose another folder…",
+        "keepHere": "Keep it here",
+        "moveHere": "Move the data here",
+        "useExisting": "Use this data",
+        "later": "Later",
+        "cancel": "Cancel",
+        "close": "Done",
+        "free": "Free: {{size}}",
+        "existing_one": "This folder already holds melori data: {{count}} client. Moving here isn't possible — you can work with this data; your current data stays where it is.",
+        "existing_other": "This folder already holds melori data: {{count}} clients. Moving here isn't possible — you can work with this data; your current data stays where it is.",
+        "result": {
+          "confirmed": "Client data stays in this folder.",
+          "movedTrash": "Files moved: {{count}}. The old data is in the Trash; empty it once you're sure everything is in place.",
+          "movedLeft": "Files moved: {{count}}. The old copy couldn't be removed — it is here: {{path}}",
+          "useExisting": "melori now works with the data in this folder. Your previous data stayed where it was: {{path}}"
+        },
+        "errors": {
+          "generic": "That didn't work.",
+          "rolledBack": "Everything is back as it was: your data is in its previous place.",
+          "meeting_active": "Finish the meeting first.",
+          "probe_failed": "Couldn't check the folder.",
+          "not_writable": "This folder can't be written to.",
+          "unencrypted_not_acknowledged": "Confirm that you understand the disk isn't encrypted.",
+          "cloud_not_acknowledged": "Confirm that you understand the data will go to the cloud provider.",
+          "no_existing_data": "This folder has no melori data.",
+          "current_unreadable": "Couldn't read the current storage location.",
+          "new_unreadable": "Couldn't read the chosen folder.",
+          "same_folder": "That's the same folder.",
+          "new_inside_old": "The new folder is inside the current one — choose another.",
+          "old_inside_new": "The current data is inside the chosen folder — choose another.",
+          "not_enough_space": "There isn't enough free space on the disk.",
+          "not_empty": "The folder isn't empty — choose an empty one.",
+          "engine_unavailable": "The melori engine isn't responding.",
+          "engine_did_not_stop": "The engine didn't stop.",
+          "engine_did_not_start": "The engine didn't start in the new place.",
+          "verify_mismatch": "The copy didn't match the original.",
+          "copy_failed": "Couldn't copy the data.",
+          "finalize_failed": "Couldn't finish the move.",
+          "setting_not_saved": "Couldn't save the setting.",
+          "client_count_mismatch": "Some clients are missing in the new place.",
+          "env_override": "The location is set by the MELORI_DATA_DIR environment variable."
+        }
+      },
       "templates": {
         "title": "Note templates",
         "name": "Template name",
@@ -335,7 +411,7 @@
         "embedModel": "Embedding model",
         "embedModelHint": "empty — semantic search unavailable",
         "mirror": "Recognition model mirror",
-        "mirrorHint": "Models without an official source are available only through the configured mirror.",
+        "mirrorHint": "Only models without an official source need this mirror; official models are downloaded directly.",
         "local": "● Server on this computer — session data stays local.",
         "remote": "● This server is outside this computer.",
         "checking": "Checking server locality…",
@@ -1289,6 +1365,7 @@
       "copy": "Copy",
       "copied": "Copied",
       "retry": "Retry",
+      "namesUnavailable": "The name map is unavailable — the cloud request was not sent.",
       "destination": "Sends transcript to {{label}}",
       "sessionWarning": "This Session analysis will be sent to a non-local LLM.",
       "summary": "Summary",
@@ -1368,6 +1445,49 @@
     "timeLeft": "{{count}}s"
   },
   "consult": {
+    "names": {
+      "title": "Names",
+      "rescan": "Search again",
+      "confirm": "Confirm",
+      "ignore": "Not a name",
+      "add": "Add",
+      "name": "Name",
+      "status": {
+        "candidate": "Candidates",
+        "confirmed": "Confirmed",
+        "ignored": "Ignored"
+      },
+      "kind": {
+        "person": "Person",
+        "place": "Place",
+        "org": "Organization"
+      },
+      "unavailable": "The name map is unavailable — nothing was sent to the cloud."
+    },
+    "namesKey": {
+      "title": "Names key",
+      "ready": "The key is available.",
+      "missing": "The key is unavailable — requests to a cloud model are not sent.",
+      "weak": "On Linux the key is kept in a 0600 file — protect your user account.",
+      "warning": "I understand: maps encrypted with the current key will no longer open.",
+      "password": "Password (at least 8 characters)",
+      "export": "Export the key…",
+      "import": "Import a key…",
+      "explain": "This key encrypts every client's name map. It is kept in the system's protected store.",
+      "checking": "Checking…",
+      "exportExplain": "The key is saved to a file encrypted with a password. It can't be opened without the password — remember it.",
+      "importExplain": "Choose a key file exported on another computer and enter its password.",
+      "repeat": "Password again",
+      "tooShort": "The password must be at least 8 characters.",
+      "mismatch": "The passwords don't match.",
+      "exportChoose": "Save to a file…",
+      "importChoose": "Choose a file…",
+      "cancel": "Cancel",
+      "exported": "The key was saved to the file.",
+      "exportFailed": "Couldn't save the key.",
+      "imported": "The key was imported and the engine restarted.",
+      "importFailed": "Couldn't import the key: wrong password or damaged file."
+    },
     "clients": {
       "title": "Clients",
       "subtitle": "Consent-aware consultation records",
@@ -1485,6 +1605,40 @@
       }
     },
     "memory": {
+      "import": {
+        "title": "Import archive sessions",
+        "open": "Import from archive",
+        "consentRequired": "Transcript and retention consent are required",
+        "steps": { "files": "Files", "preview": "Preview", "done": "Summary" },
+        "chooseFiles": "Choose .docx or .md files",
+        "chooseMedia": "Choose recordings",
+        "transcribingProgress": "Transcribing {{current}} of {{total}}…",
+        "cancel": "Cancel",
+        "mediaSpeakerHint": "All utterances are assigned to Client (no speaker separation)",
+        "recordingsFilter": "Session recordings",
+        "emptyTranscript": "No speech was recognised in this recording",
+        "noDate": "No usable date — not in the name, the metadata or the file time",
+        "chooseMore": "Choose more",
+        "reading": "Reading files…",
+        "file": "File",
+        "date": "Date",
+        "speakers": "Speakers — who is me?",
+        "status": "Status",
+        "checkDate": "please check",
+        "duplicate": "Already imported",
+        "dateSource": {
+          "name": "filename",
+          "document": "document properties",
+          "media": "recording metadata",
+          "mtime": "file modification time"
+        },
+        "import_one": "Import {{count}} session",
+        "import_other": "Import {{count}} sessions",
+        "summaryImported_one": "Imported {{count}} session",
+        "summaryImported_other": "Imported {{count}} sessions",
+        "summarySkipped_one": "skipped {{count}} duplicate",
+        "summarySkipped_other": "skipped {{count}} duplicates"
+      },
       "tabsLabel": "Client memory",
       "tabs": {
         "sessions": "Sessions",

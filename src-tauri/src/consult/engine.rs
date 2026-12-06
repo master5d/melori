@@ -26,9 +26,18 @@ impl EngineManager {
         model: String,
         corpus_dir: String,
         embed_model: String,
+        data_dir: String,
     ) -> Self {
         Self {
-            supervisor: Supervisor::new(python, dir, base_url, model, corpus_dir, embed_model),
+            supervisor: Supervisor::new(
+                python,
+                dir,
+                base_url,
+                model,
+                corpus_dir,
+                embed_model,
+                data_dir,
+            ),
         }
     }
     pub fn start(&self) {
@@ -42,6 +51,18 @@ impl EngineManager {
     }
     pub fn restart(&self) {
         self.supervisor.restart();
+    }
+    pub fn set_data_dir(&self, dir: String) {
+        self.supervisor.set_data_dir(dir);
+    }
+    pub fn set_names_key(&self, key: String) {
+        self.supervisor.set_names_key(key);
+    }
+    pub fn stop_and_wait(&self, timeout: Duration) -> bool {
+        self.supervisor.stop_and_wait(timeout)
+    }
+    pub fn wait_ready(&self, timeout: Duration) -> bool {
+        self.supervisor.wait_ready(timeout)
     }
     pub fn status(&self) -> EngineStatus {
         let status = self.supervisor.status();

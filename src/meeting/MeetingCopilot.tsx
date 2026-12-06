@@ -431,23 +431,16 @@ export default function MeetingCopilot() {
     setAnalysisError(null);
     setCopied(false);
     setChecked(new Set());
-    const binding = await commands.clientBinding();
-    if (binding) {
-      const res = await commands.generateClientNote(templateId);
-      if (res.status === "ok") setClientNote(res.data);
-      else {
-        setAnalysis(null);
-        setClientNote(null);
-        setAnalysisError(res.error);
-      }
-    } else {
-      const res = await commands.analyzeMeeting(mode);
-      if (res.status === "ok") setAnalysis(res.data);
-      else {
-        setAnalysis(null);
-        setClientNote(null);
-        setAnalysisError(res.error);
-      }
+    const res = await commands.analyzeMeeting(mode);
+    if (res.status === "ok") setAnalysis(res.data);
+    else {
+      setAnalysis(null);
+      setClientNote(null);
+      setAnalysisError(
+        res.error === "names_unavailable"
+          ? t("meetingCopilot.analysis.namesUnavailable")
+          : res.error,
+      );
     }
     setAnalyzing(false);
   };

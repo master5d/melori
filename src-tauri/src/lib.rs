@@ -471,10 +471,17 @@ pub fn run(cli_args: CliArgs) {
         .commands(collect_commands![
             consult::engine::engine_status,
             consult::engine::engine_request,
+            consult::names_key::names_key_status,
+            consult::names_key::names_key_export,
+            consult::names_key::names_key_import,
             consult::client_meeting::start_client_meeting,
             consult::client_meeting::save_client_meeting,
             consult::client_meeting::client_binding,
             consult::save_dialog::save_text_file_dialog,
+            consult::storage::storage_status,
+            consult::storage::storage_probe,
+            consult::storage::storage_confirm,
+            consult::storage::storage_move,
             shortcut::change_binding,
             shortcut::reset_binding,
             shortcut::change_ptt_setting,
@@ -626,6 +633,9 @@ pub fn run(cli_args: CliArgs) {
             commands::history::update_recording_retention_period,
             commands::transcribe::transcribe_file_to_string,
             commands::transcribe::cancel_file_transcription,
+            consult::import_media::media_created_at,
+            consult::import_media::file_mtime_ms,
+            consult::import_media::file_sha256,
             commands::tts::tts_list_voices,
             commands::tts::tts_speak,
             commands::tts::tts_stop,
@@ -668,6 +678,7 @@ pub fn run(cli_args: CliArgs) {
             commands::meeting::MeetingSilenceEvent,
             commands::meeting::MeetingShortcutEvent,
             meeting::council::CouncilEvent,
+            consult::storage::StorageMoveEvent,
         ])
         // payloads of plain `app.emit` audio events: exported so the frontend's types
         // come from Rust instead of being maintained by hand in bindings.ts
@@ -786,7 +797,11 @@ pub fn run(cli_args: CliArgs) {
                 settings.llm_model.clone(),
                 settings.corpus_dir.clone(),
                 settings.llm_embed_model.clone(),
+                settings.consult_data_dir.clone(),
             ));
+            if let Ok(key) = crate::consult::names_key::load_or_create(app.handle()) {
+                manager.set_names_key(melori_consult::names_key::to_b64(&key));
+            }
             manager.start();
             app.manage(manager);
 

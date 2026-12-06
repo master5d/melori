@@ -29,6 +29,12 @@ pub fn analysis_allowed(bound_permissions: Option<&[String]>) -> Result<(), Stri
     }
 }
 
+/// Bound meetings must use the engine, where client names are guarded before any
+/// non-local model call. Unbound business meetings retain the direct shell path.
+pub fn via_engine(binding: Option<&crate::client_meeting::Binding>) -> bool {
+    binding.is_some()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -62,5 +68,14 @@ mod tests {
     #[test]
     fn a_meeting_without_a_client_has_no_consent_to_check() {
         assert!(analysis_allowed(None).is_ok());
+    }
+
+    #[test]
+    fn only_bound_meetings_use_the_engine() {
+        assert!(!via_engine(None));
+        assert!(via_engine(Some(&crate::client_meeting::Binding {
+            client_id: "anna".into(),
+            session_id: "s".into(),
+        })));
     }
 }

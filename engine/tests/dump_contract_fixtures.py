@@ -6,6 +6,7 @@ engine's actual contract, not an imagined one. Re-run after any API change:
 from __future__ import annotations
 
 import json
+import base64
 import sys
 import tempfile
 from pathlib import Path
@@ -36,7 +37,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     data = Path(tempfile.mkdtemp())
     s = Settings(token=TOKEN, port=0, data_dir=data, llm_base_url="http://127.0.0.1:11434/v1",
-                 llm_model="local", corpus_dir=None)
+                 llm_model="local", corpus_dir=None, names_key=b"k" * 32)
     fx: dict[str, object] = {}
     preview_forms = [
         {"alias": "Анна", "permissions": ["transcript", "video", "council", "retain"], "date": "2026-09-27", "retain_days": 30},
@@ -55,6 +56,12 @@ def main() -> None:
             "alias": "Анна", "permissions": ["transcript", "council", "retain"],
             "consent_date": "2026-09-27", "retain_days": 90}).json()
         cid = fx["create_client"]["id"]
+        import_text = "---\nsource_name: archive.docx\nsource_sha256: " + "a" * 64 + "\nsource_created: 2024-03-14\nsource_kind: docx\n---\nАнна: архивная реплика\nЯ: ответ\nАнна: продолжение\nЯ: согласен\n"
+        fx["import_preview"] = c.post(f"/api/clients/{cid}/import:preview", json={
+            "filename": "archive.md",
+            "content_base64": base64.b64encode(import_text.encode("utf-8")).decode("ascii"),
+            "file_mtime_ms": 1773446400000,
+        }).json()
         sess = c.post(f"/api/clients/{cid}/sessions", json={"meeting_type": "session"}).json()
         c.post(f"/api/clients/{cid}/sessions/{sess['id']}/transcript", json={
             "segments": [{"source": "me", "start_ms": 0, "end_ms": 100, "text": "A session fact."}],
@@ -73,6 +80,7 @@ def main() -> None:
                                                   "client_id": cid, "session_id": sess["id"]})
         fx["close_session"] = c.post(f"/api/clients/{cid}/sessions/{sess['id']}/close",
                                      json={"note": "# Session\n\nText."}).json()
+        fx["names"] = c.get(f"/api/clients/{cid}/names").json()
         fx["search"] = c.get(f"/api/clients/{cid}/search", params={"q": "session"}).json()
         fx["chat"] = c.post(f"/api/clients/{cid}/chats", json={"question": "What was discussed?", "language": "en"}).json()
         fx["recap"] = c.post(f"/api/clients/{cid}/recap", json={"language": "en"}).json()

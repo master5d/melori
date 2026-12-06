@@ -1,6 +1,6 @@
 {
   "ok": true,
   "version": "0.1.0",
-  "disk_encryption": "off",
+  "disk_encryption": "on",
   "llm_local": true
 }

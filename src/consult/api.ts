@@ -19,6 +19,17 @@ export interface EngineClient {
   consent: Consent;
   template_id?: string | null;
 }
+export interface NameEntry {
+  real: string;
+  kind: "client" | "person" | "place" | "org";
+  label: string;
+  forms: string[];
+  status: "confirmed" | "candidate" | "ignored";
+}
+export interface NamesResponse {
+  entries: NameEntry[];
+  key: "ok" | "unavailable";
+}
 
 export interface EngineSession {
   id: string;
@@ -105,6 +116,44 @@ export interface SessionDetail {
 export interface ClientDetail {
   client: EngineClient;
   sessions: EngineSession[];
+}
+
+export interface ImportPreview {
+  sha256: string;
+  duplicate: boolean;
+  date: string;
+  date_source: string;
+  needs_check: boolean;
+  speakers: Record<string, number>;
+  lines: {
+    speaker: string | null;
+    start_ms: number | null;
+    text: string;
+  }[];
+  kind: string;
+  segments: {
+    i: number;
+    source: string;
+    start_ms: number;
+    end_ms: number;
+    text: string;
+  }[];
+}
+
+export interface ImportPreviewPayload {
+  filename: string;
+  content_base64: string;
+  file_mtime_ms: number;
+  me?: string;
+}
+
+export interface ImportSessionPayload {
+  filename: string;
+  sha256: string;
+  date: string;
+  kind: string;
+  segments: ImportPreview["segments"];
+  source_meta: Record<string, unknown>;
 }
 
 export interface SearchResult {
@@ -218,7 +267,11 @@ export class TemplateDeleteConflictError extends Error {
 export function errorDetailText(
   detail: string | { msg?: string; loc?: unknown[] }[] | undefined,
 ): string | undefined {
-  if (typeof detail === "string") return detail;
+  if (typeof detail === "string") {
+    return detail === "names_unavailable"
+      ? "карта имён недоступна — запрос в облако не отправлен"
+      : detail;
+  }
   if (Array.isArray(detail) && detail.length > 0)
     return detail
       .map((item) =>
@@ -263,6 +316,22 @@ export const consultApi = {
   listClients: () => request<EngineClient[]>("GET", "/api/clients"),
   getClient: (id: string) =>
     request<ClientDetail>("GET", `/api/clients/${encodeURIComponent(id)}`),
+  names: (id: string) =>
+    request<NamesResponse>(
+      "GET",
+      `/api/clients/${encodeURIComponent(id)}/names`,
+    ),
+  updateNames: (id: string, entries: NameEntry[]) =>
+    request<NamesResponse>(
+      "PUT",
+      `/api/clients/${encodeURIComponent(id)}/names`,
+      { entries },
+    ),
+  scanNames: (id: string) =>
+    request<{ added: number }>(
+      "POST",
+      `/api/clients/${encodeURIComponent(id)}/names:scan`,
+    ),
   createClient: (payload: ClientCreate) =>
     request<EngineClient>("POST", "/api/clients", payload),
   revokeClient: (id: string) =>
@@ -334,6 +403,18 @@ export const consultApi = {
         filename,
         content_base64: contentBase64,
       },
+    ),
+  importPreview: (clientId: string, payload: ImportPreviewPayload) =>
+    request<ImportPreview>(
+      "POST",
+      `/api/clients/${encodeURIComponent(clientId)}/import:preview`,
+      payload,
+    ),
+  importSession: (clientId: string, payload: ImportSessionPayload) =>
+    request<void>(
+      "POST",
+      `/api/clients/${encodeURIComponent(clientId)}/sessions:import`,
+      payload,
     ),
   exportSession: (
     clientId: string,

@@ -18,6 +18,8 @@ import { shouldStopOnRevoke } from "./meetingClient";
 import { RecapBlock } from "./memory/RecapBlock";
 import { SearchTab } from "./memory/SearchTab";
 import { ChatTab } from "./memory/ChatTab";
+import { ImportDialog } from "./import/ImportDialog";
+import { NamesTab } from "./names/NamesTab";
 
 interface Props {
   client: EngineClient;
@@ -40,7 +42,10 @@ export function ClientCard({ client, onChanged, onOpenSession }: Props) {
   const [reloadKey, setReloadKey] = useState(0);
   const [templates, setTemplates] = useState<NoteTemplate[]>([]);
   const [templateId, setTemplateId] = useState(client.template_id ?? "soap");
-  const [tab, setTab] = useState<"sessions" | "search" | "chat">("sessions");
+  const [tab, setTab] = useState<"sessions" | "search" | "chat" | "names">(
+    "sessions",
+  );
+  const [importOpen, setImportOpen] = useState(false);
   const reload = () => setReloadKey((k) => k + 1);
   useEffect(() => {
     void consultApi
@@ -178,6 +183,10 @@ export function ClientCard({ client, onChanged, onOpenSession }: Props) {
     }
   };
   const revoked = !client.consent.active;
+  const canImport =
+    client.consent.active &&
+    client.consent.permissions.includes("transcript") &&
+    client.consent.permissions.includes("retain");
   return (
     <article className="grid w-full grid-cols-1 gap-8 xl:grid-cols-12">
       <section className="flex min-w-0 flex-col gap-[22px] xl:col-span-8">
@@ -207,8 +216,26 @@ export function ClientCard({ client, onChanged, onOpenSession }: Props) {
             >
               {t("consult.card.newSession")}
             </button>
+            <button
+              type="button"
+              disabled={!canImport}
+              title={
+                canImport
+                  ? undefined
+                  : t("consult.memory.import.consentRequired")
+              }
+              onClick={() => setImportOpen(true)}
+              className="h-11 border border-rule-strong px-5 text-sm text-primary disabled:opacity-50"
+            >
+              {t("consult.memory.import.open")}
+            </button>
           </div>
         </header>
+        {!canImport && (
+          <p className="text-sm text-secondary">
+            {t("consult.memory.import.consentRequired")}
+          </p>
+        )}
         {revoked && (
           <p className="font-serif text-[17px] leading-relaxed text-primary">
             {t("consult.journal.readOnly")}
@@ -219,7 +246,7 @@ export function ClientCard({ client, onChanged, onOpenSession }: Props) {
           className="flex gap-6 border-b border-rule"
           aria-label={t("consult.memory.tabsLabel")}
         >
-          {(["sessions", "search", "chat"] as const).map((item) => (
+          {(["sessions", "search", "chat", "names"] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -240,6 +267,7 @@ export function ClientCard({ client, onChanged, onOpenSession }: Props) {
             onOpenSession={onOpenSession}
           />
         )}
+        {tab === "names" && <NamesTab client={client} />}
         {tab !== "sessions" && !detail && (
           <p className="text-sm text-secondary">
             {t("consult.journal.loading")}
@@ -476,6 +504,13 @@ export function ClientCard({ client, onChanged, onOpenSession }: Props) {
         <p role="alert" className="text-sm text-err xl:col-span-8">
           {error}
         </p>
+      )}
+      {importOpen && (
+        <ImportDialog
+          clientId={client.id}
+          onClose={() => setImportOpen(false)}
+          onImported={reload}
+        />
       )}
     </article>
   );

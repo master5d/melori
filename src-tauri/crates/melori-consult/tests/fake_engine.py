@@ -12,6 +12,10 @@ dump = os.environ.get("FAKE_ENV_DUMP")
 if dump:
     with open(dump, "a", encoding="utf-8") as handle:
         handle.write(os.environ.get("MELORI_LLM_MODEL", "") + "\n")
+data_dump = os.environ.get("FAKE_DATA_DUMP")
+if data_dump:
+    with open(data_dump, "a", encoding="utf-8") as handle:
+        handle.write(os.environ.get("MELORI_DATA_DIR", "") + "\n")
 
 
 def exit_later():

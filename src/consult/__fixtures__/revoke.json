@@ -2,7 +2,7 @@
   "id": "anna",
   "alias": "Анна",
   "tags": [],
-  "created": "2026-09-29T16:55:43",
+  "created": "2026-10-01T14:58:22",
   "template_id": null,
   "consent": {
     "permissions": ["council", "retain", "transcript"],
@@ -10,7 +10,7 @@
     "retain_days": 90,
     "template_version": null,
     "signed_sha256": null,
-    "revoked": "2026-09-29",
+    "revoked": "2026-10-01",
     "active": false
   }
 }

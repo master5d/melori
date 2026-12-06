@@ -45,6 +45,7 @@ pub fn map_status(code: u16, body: &str) -> Result<(), String> {
     match code {
         403 => Err(format!("consent: {detail}")),
         404 => Err(format!("not found: {detail}")),
+        503 if detail == "names_unavailable" => Err("names_unavailable".into()),
         _ => Err(format!("engine error {code}")),
     }
 }
@@ -72,6 +73,14 @@ mod tests {
     #[test]
     fn ok_maps_to_ok() {
         assert!(map_status(200, "{}").is_ok());
+    }
+
+    #[test]
+    fn names_unavailable_is_preserved_for_the_meeting_ui() {
+        assert_eq!(
+            map_status(503, r#"{"detail":"names_unavailable"}"#).unwrap_err(),
+            "names_unavailable"
+        );
     }
 
     #[test]

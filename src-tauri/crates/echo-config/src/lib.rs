@@ -745,6 +745,8 @@ pub struct AppSettings {
     pub corpus_dir: String,
     #[serde(default)]
     pub llm_embed_model: String,
+    #[serde(default)]
+    pub consult_data_dir: String,
 }
 
 pub fn default_tutor_enabled() -> bool {
@@ -1143,6 +1145,33 @@ pub fn corrupt_settings_backup_filename(unix_secs: u64) -> String {
     format!("settings_store.corrupt-{unix_secs}.json")
 }
 
+/// Normalize and validate the optional base URL for mirrored model artifacts.
+pub fn normalize_model_mirror_url(input: &str) -> Result<String, String> {
+    let normalized = input.trim().trim_end_matches('/').to_string();
+    if normalized.is_empty() {
+        return Ok(normalized);
+    }
+
+    let authority = normalized
+        .strip_prefix("https://")
+        .or_else(|| normalized.strip_prefix("http://"))
+        .ok_or_else(|| "Model mirror URL must start with http:// or https://".to_string())?
+        .split(['/', '?', '#'])
+        .next()
+        .unwrap_or("");
+    let host = authority.rsplit('@').next().unwrap_or("");
+    let host = if host.starts_with('[') {
+        host.split(']').next().unwrap_or("").trim_start_matches('[')
+    } else {
+        host.split(':').next().unwrap_or("")
+    };
+    if host.is_empty() || authority.chars().any(char::is_whitespace) {
+        return Err("Model mirror URL must contain a host".into());
+    }
+
+    Ok(normalized)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1165,6 +1194,27 @@ mod tests {
                 .map(String::as_str),
             Some("")
         );
+    }
+
+    #[test]
+    fn normalize_model_mirror_url_accepts_empty_and_http_urls() {
+        assert_eq!(normalize_model_mirror_url("").unwrap(), "");
+        assert_eq!(normalize_model_mirror_url("  ").unwrap(), "");
+        assert_eq!(
+            normalize_model_mirror_url(" https://m.example/models/// ").unwrap(),
+            "https://m.example/models"
+        );
+        assert_eq!(
+            normalize_model_mirror_url("http://192.0.2.5:8080").unwrap(),
+            "http://192.0.2.5:8080"
+        );
+    }
+
+    #[test]
+    fn normalize_model_mirror_url_rejects_invalid_urls() {
+        for input in ["ftp://x", "example.com", "https://", "javascript:alert(1)"] {
+            assert!(normalize_model_mirror_url(input).is_err(), "{input}");
+        }
     }
 
     #[test]

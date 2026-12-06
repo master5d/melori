@@ -1782,6 +1782,7 @@ dependencies = [
  "rusqlite",
  "rusqlite_migration",
  "rustfft",
+ "security-framework",
  "serde",
  "serde_json",
  "sha2",
@@ -1815,6 +1816,7 @@ dependencies = [
  "ureq 2.12.1",
  "vad-rs",
  "windows 0.61.3",
+ "windows-sys 0.59.0",
  "winreg 0.55.0",
 ]
 
@@ -3872,9 +3874,13 @@ dependencies = [
 name = "melori-consult"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "chrono",
  "getrandom 0.3.4",
+ "ring",
  "serde",
  "serde_json",
+ "sha2",
  "windows-sys 0.59.0",
 ]
 

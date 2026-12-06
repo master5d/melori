@@ -573,10 +573,7 @@ pub fn change_llm_settings(
 #[tauri::command]
 #[specta::specta]
 pub fn change_model_mirror_url_setting(app: AppHandle, url: String) -> Result<(), String> {
-    let url = url.trim().to_string();
-    if !url.is_empty() && !(url.starts_with("http://") || url.starts_with("https://")) {
-        return Err("Model mirror URL must start with http:// or https://".into());
-    }
+    let url = echo_config::normalize_model_mirror_url(&url)?;
     let mut settings = settings::get_settings(&app);
     settings.model_mirror_url = url.clone();
     settings::write_settings(&app, settings);
