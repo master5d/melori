@@ -4,8 +4,9 @@
 //      attribution, the manifest test guard, vendored upstream forks, planning docs).
 //   2. Manifest invariants: src-tauri/resources/models.json is well-formed and fully
 //      sovereign (>=16 models, unique ids, exactly one recommended, every model has a
-//      non-empty URL that is neither a Handy CDN link nor an unresolved <R2_BASE>
-//      placeholder, every model has a sha256 — or, for multi-file entries (files[]),
+//      source URL free of Handy CDN links and unresolved <R2_BASE> placeholders,
+//      or a relative mirror path for a checksummed archive. Every model has a
+//      sha256 — or, for multi-file entries (files[]),
 //      a per-file https url + 64-char sha256 + non-escaping relative path — and a
 //      valid provenance_class + engine_type).
 // Exit 0 = clean, 1 = gate failed (prints offenders).
@@ -78,12 +79,31 @@ let recommended = 0;
 for (const e of m.models) {
   if (ids.has(e.id)) fail.push(`manifest: duplicate id ${e.id}`);
   ids.add(e.id);
-  if (!e.url) fail.push(`manifest: ${e.id} has empty url`);
-  else {
+  if (e.url) {
     if (/blob\.handy\.computer/.test(e.url))
       fail.push(`manifest: ${e.id} url still on Handy CDN`);
     if (/<R2_BASE>/.test(e.url))
       fail.push(`manifest: ${e.id} has unresolved <R2_BASE> placeholder`);
+  } else {
+    const mirror = e.mirror_path;
+    const safeMirrorPath =
+      typeof mirror === "string" &&
+      mirror
+        .split("/")
+        .every(
+          (part) =>
+            /^[A-Za-z0-9._-]+$/.test(part) && part !== "." && part !== "..",
+        );
+    if (!safeMirrorPath || Array.isArray(e.files)) {
+      fail.push(
+        `manifest: ${e.id} needs a source URL or a relative archive mirror path`,
+      );
+    } else if (
+      typeof e.sha256 !== "string" ||
+      !/^[0-9a-f]{64}$/i.test(e.sha256)
+    ) {
+      fail.push(`manifest: ${e.id} mirror archive needs a SHA-256 checksum`);
+    }
   }
   if (Array.isArray(e.files)) {
     // Multi-file entry: every file needs a pinned https url + sha256 + safe relative path.
