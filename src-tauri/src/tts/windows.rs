@@ -60,7 +60,7 @@ impl TtsEngine for WindowsTts {
         let stream = synth
             .SynthesizeTextToStreamAsync(&HSTRING::from(text))
             .map_err(|e| e.to_string())?
-            .get()
+            .join()
             .map_err(|e| e.to_string())?;
 
         let size = stream.Size().map_err(|e| e.to_string())?;
@@ -73,7 +73,7 @@ impl TtsEngine for WindowsTts {
         reader
             .LoadAsync(size)
             .map_err(|e| e.to_string())?
-            .get()
+            .join()
             .map_err(|e| e.to_string())?;
 
         let mut wav = vec![0u8; size as usize];

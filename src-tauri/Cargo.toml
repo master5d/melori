@@ -117,7 +117,7 @@ tauri-plugin-updater = "2.10.0"
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Security_Cryptography"] }
 transcribe-rs = { version = "0.3.8", features = ["whisper-vulkan", "ort-directml"] }
-windows = { version = "0.61.3", features = [
+windows = { version = "0.62.2", features = [
   "Win32_Media_Audio_Endpoints",
   "Win32_System_Com_StructuredStorage",
   "Win32_System_Variant",
