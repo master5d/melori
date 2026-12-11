@@ -5,10 +5,10 @@ description: Ask the human a question through Echo's floating panel (Windows). U
 
 # Echo Ask
 
-Echo (the dictation app) exposes a localhost Agent Bridge.
+melori exposes a localhost Agent Bridge. Verify the running app and its configured `agent_bridge_port` before sending a request. The default port alone cannot identify the app.
 
-1. Read the token from `%APPDATA%\lab.melori.app\agent_bridge_token`.
-2. POST to `http://127.0.0.1:4123/v1/ask` with header `Authorization: Bearer <token>`. The call BLOCKS until the human answers, dismisses, or it times out.
+1. Read the token from the running app's data directory inside the requesting process (default Windows path: `%APPDATA%\lab.melori.app\agent_bridge_token`). Keep it out of arguments, URLs and output.
+2. POST to `/v1/ask` on `http://127.0.0.1:<verified port>` using `Authorization: Bearer <token>` and a transport deadline slightly longer than `timeout_s`. The call BLOCKS until the human answers, dismisses, or it times out.
 
 Request body:
 
@@ -29,7 +29,7 @@ Request body:
 { "status": "answered", "answer": "..." }
 ```
 
-`status` is `answered`, `dismissed`, or `timeout`.
+`answered` contains the human's answer. For confirmation require an explicit affirmative answer. `dismissed`, `timeout`, and transport failure grant no confirmation. If app identity or bridge status cannot be verified, report the blocker without sending.
 
 3. Fire-and-forget messages: POST `/v1/notify` with `{ "message": "...", "speak": true }`.
 4. Journal: GET `/v1/answers?since=<unix_ms>`.
