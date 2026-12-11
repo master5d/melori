@@ -903,7 +903,10 @@ impl TranscriptionManager {
             info!("Transcription result is empty");
         } else {
             // length only: the text is client session content and must not reach the log
-            info!("Transcription result: {} chars", final_result.chars().count());
+            info!(
+                "Transcription result: {} chars",
+                final_result.chars().count()
+            );
         }
 
         self.maybe_unload_immediately("transcription");

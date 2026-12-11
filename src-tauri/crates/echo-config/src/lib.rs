@@ -753,7 +753,9 @@ pub fn default_tutor_enabled() -> bool {
     false
 }
 
-pub fn default_auto_stop_silence_min() -> u32 { 5 }
+pub fn default_auto_stop_silence_min() -> u32 {
+    5
+}
 
 pub fn default_wellbeing_url() -> String {
     "http://127.0.0.1:8000".to_string()
