@@ -253,6 +253,17 @@ use echo_voice::{LanguageHint, SynthOpts, VoiceEngine, VoiceProfile};
 /// ухом в пилоте #138). Настройка выбора голоса — хвост B-24, не блокер.
 pub const DEFAULT_KITTEN_VOICE: &str = "expr-voice-3-m";
 
+/// Голос из настройки, если он есть в `voices.bin`; иначе дефолт — но не
+/// молча: подмена пишется в лог, как у supertonic_voice в voice_bridge.
+pub(crate) fn resolve_voice(available: &[&str], requested: &str) -> String {
+    if available.contains(&requested) {
+        requested.to_string()
+    } else {
+        log::warn!("kitten voice '{requested}' not in voices.bin, using {DEFAULT_KITTEN_VOICE}");
+        DEFAULT_KITTEN_VOICE.to_string()
+    }
+}
+
 /// Kitten как `VoiceEngine`. EN-ONLY: Ru/Mixed честно возвращают Err, и цепочка
 /// движков (`selected → fallback → SAPI`) уходит к Piper/Supertonic — движок,
 /// не знающий языка, не имеет права его изображать (урок bake-off: необученные
@@ -275,11 +286,7 @@ impl KittenEngine {
     ) -> Result<KittenEngine, VoiceError> {
         let onnx = KittenOnnx::load(&model_dir.join("model.onnx"))?;
         let voices = KittenVoices::load(&model_dir.join("voices.bin"))?;
-        let voice = if voices.names().contains(&voice) {
-            voice.to_string()
-        } else {
-            DEFAULT_KITTEN_VOICE.to_string()
-        };
+        let voice = resolve_voice(&voices.names(), voice);
         Ok(KittenEngine {
             onnx,
             voices,
@@ -390,6 +397,15 @@ mod tests {
         // текст длиннее матрицы — клампится в последнюю строку, не паникует
         assert_eq!(v.style_row("expr-voice-3-m", 100_000).unwrap()[0], 9.0);
         assert!(v.style_row("nope", 1).is_err());
+    }
+
+    #[test]
+    fn requested_voice_is_kept_and_unknown_falls_back_to_default() {
+        let names = ["expr-voice-2-f", "expr-voice-3-m", "expr-voice-5-m"];
+        assert_eq!(resolve_voice(&names, "expr-voice-5-m"), "expr-voice-5-m");
+        assert_eq!(resolve_voice(&names, "expr-voice-2-f"), "expr-voice-2-f");
+        assert_eq!(resolve_voice(&names, "Jasper"), DEFAULT_KITTEN_VOICE);
+        assert_eq!(resolve_voice(&names, ""), DEFAULT_KITTEN_VOICE);
     }
 
     #[test]

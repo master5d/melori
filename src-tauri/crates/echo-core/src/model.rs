@@ -640,15 +640,20 @@ impl ModelManager {
             disarmed: false,
         };
 
-        // Create HTTP client with range request for resuming
-        let client = reqwest::Client::new();
+        // Create HTTP client with range request for resuming. Idle (not total)
+        // timeout: a stalled connection errors out instead of freezing progress
+        // forever, while a slow multi-GB transfer is never cut off.
+        let client = crate::http::download_client()?;
         let mut request = client.get(&url);
 
         if resume_from > 0 {
             request = request.header("Range", format!("bytes={}-", resume_from));
         }
 
-        let mut response = request.send().await?;
+        let mut response = request
+            .send()
+            .await
+            .map_err(|e| download_error(model_id, &e))?;
 
         // If we tried to resume but server returned 200 (not 206 Partial Content),
         // the server doesn't support range requests. Delete partial file and restart
@@ -665,7 +670,11 @@ impl ModelManager {
             resume_from = 0;
 
             // Restart download without range header
-            response = client.get(&url).send().await?;
+            response = client
+                .get(&url)
+                .send()
+                .await
+                .map_err(|e| download_error(model_id, &e))?;
         }
 
         // Check for success or partial content status
@@ -729,7 +738,7 @@ impl ModelManager {
                 return Ok(());
             }
 
-            let chunk = chunk?;
+            let chunk = chunk.map_err(|e| download_error(model_id, &e))?;
 
             file.write_all(&chunk)?;
             downloaded += chunk.len() as u64;
@@ -1004,7 +1013,8 @@ impl ModelManager {
             disarmed: false,
         };
 
-        let client = reqwest::Client::new();
+        // Idle (not total) timeout — see the single-file path.
+        let client = crate::http::download_client()?;
 
         // Progress total = sum of per-file content lengths (HEAD pre-pass over
         // files not yet on disk); falls back to the size_mb approximation when
@@ -1106,7 +1116,11 @@ impl ModelManager {
                 let _ = fs::remove_file(&partial);
             }
 
-            let response = client.get(&entry.url).send().await?;
+            let response = client
+                .get(&entry.url)
+                .send()
+                .await
+                .map_err(|e| download_error(model_id, &e))?;
             if !response.status().is_success() {
                 return Err(anyhow::anyhow!(
                     "Failed to download {} for model {}: HTTP {}",
@@ -1130,7 +1144,7 @@ impl ModelManager {
                     return Ok(());
                 }
 
-                let chunk = chunk?;
+                let chunk = chunk.map_err(|e| download_error(model_id, &e))?;
                 file.write_all(&chunk)?;
                 downloaded += chunk.len() as u64;
 
@@ -1414,6 +1428,19 @@ impl ModelManager {
         info!("Download cancellation initiated for: {}", model_id);
         Ok(())
     }
+}
+
+/// Download failure with the cause spelled out (a stall reads "timed out",
+/// not reqwest's bare "error decoding response body"), logged as well so a
+/// dead transfer is never silent.
+fn download_error(model_id: &str, e: &reqwest::Error) -> anyhow::Error {
+    let msg = format!(
+        "Download of model {} failed: {}",
+        model_id,
+        crate::http::describe_error(e)
+    );
+    log::error!("{}", msg);
+    anyhow::anyhow!(msg)
 }
 
 #[cfg(test)]

@@ -201,6 +201,7 @@ const settingUpdaters: {
     commands.changeLocalTtsEngineSetting(value as string),
   supertonic_voice: (value) =>
     commands.changeSupertonicVoiceSetting(value as string),
+  kitten_voice: (value) => commands.changeKittenVoiceSetting(value as string),
   assistant_enabled: (value) =>
     commands.changeAssistantEnabledSetting(value as boolean),
   assistant_system_prompt: (value) =>

@@ -4,9 +4,22 @@ import type {
   SessionDetail,
   EmailDraft,
   SessionNote,
+  NoteRisk,
+  TranscriptRisk,
 } from "../api";
 
 type Translation = (key: string, options?: any) => string;
+
+export function risksForSection(risks: NoteRisk[], section: string): NoteRisk[] {
+  return risks.filter((risk) => risk.section === section);
+}
+
+export function risksForSegment(
+  risks: TranscriptRisk[],
+  i: number,
+): TranscriptRisk[] {
+  return risks.filter((risk) => risk.i === i);
+}
 
 export function mailtoFor(
   subject: string,

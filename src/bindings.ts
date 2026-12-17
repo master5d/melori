@@ -619,6 +619,14 @@ async changeFishTtsModelSetting(value: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeKittenVoiceSetting(value: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_kitten_voice_setting", { value }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeAssistantEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_assistant_enabled_setting", { enabled }) };
@@ -1613,6 +1621,10 @@ local_tts_engine?: string;
  * Supertonic voice style id (M1..M5, F1..F5).
  */
 supertonic_voice?: string; 
+/**
+ * Kitten TTS voice id (expr-voice-{2..5}-{m,f}); used when local_tts_engine = "kitten".
+ */
+kitten_voice?: string; 
 /**
  * Fish Audio cloud TTS tier. Empty key or model id = tier off.
  */

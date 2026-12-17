@@ -1,8 +1,18 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { invoke } from "@tauri-apps/api/core";
-import { Sparkles, Send, RotateCcw, Settings2 } from "lucide-react";
+import {
+  Sparkles,
+  Send,
+  RotateCcw,
+  Settings2,
+  Mic,
+  Square,
+  Loader2,
+} from "lucide-react";
 import { useLinguaStore } from "@/stores/linguaStore";
+import { useMicTranscribe } from "@/hooks/useMicTranscribe";
+import { micErrorKey } from "@/hooks/micTranscribe";
 import {
   LINGUA_LANGUAGES,
   PROFILE_QUESTIONS,
@@ -161,6 +171,19 @@ function TutorChat() {
   const lang =
     LINGUA_LANGUAGES.find((l) => l.id === languageId) ?? LINGUA_LANGUAGES[0];
 
+  // Голосовой ввод: текст ВСТАВЛЯЕТСЯ в поле, не отправляется — ученик
+  // правит и жмёт «отправить». Язык — авто (null): сакральные языки STT не
+  // знает, ученик говорит на своём.
+  const mic = useMicTranscribe({
+    fileName: "temp_lingua.webm",
+    language: null,
+    onText: (heard) => {
+      if (!heard) return;
+      setInput((cur) => (cur.trim() ? `${cur.trimEnd()} ${heard}` : heard));
+    },
+  });
+  const micBusy = mic.isRecording || mic.isTranscribing;
+
   const send = async () => {
     const text = input.trim();
     if (!text || busy) return;
@@ -246,6 +269,13 @@ function TutorChat() {
             {error}
           </div>
         )}
+        {mic.error && (
+          <div className="self-start text-xs text-err px-2 whitespace-pre-wrap">
+            {t(micErrorKey(mic.error.kind), {
+              detail: mic.error.detail ?? "",
+            })}
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
@@ -256,15 +286,50 @@ function TutorChat() {
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
-              send();
+              if (!micBusy) send();
             }
           }}
-          placeholder={t("settings.lingua.inputPlaceholder")}
+          placeholder={
+            mic.isRecording
+              ? t("micTranscribe.listening")
+              : mic.isTranscribing
+                ? t("micTranscribe.transcribing")
+                : t("settings.lingua.inputPlaceholder")
+          }
           className="flex-1 bg-ground/60 border border-surface-raised rounded-xl px-4 py-3 text-sm text-white placeholder:text-secondary focus:outline-none focus:border-accent"
         />
         <button
+          type="button"
+          onClick={mic.toggle}
+          disabled={mic.isTranscribing}
+          title={
+            mic.isRecording
+              ? t("micTranscribe.stop")
+              : mic.isTranscribing
+                ? t("micTranscribe.transcribing")
+                : t("micTranscribe.start")
+          }
+          aria-label={
+            mic.isRecording ? t("micTranscribe.stop") : t("micTranscribe.start")
+          }
+          aria-pressed={mic.isRecording}
+          className={`px-4 rounded-xl border disabled:opacity-40 ${
+            mic.isRecording
+              ? "bg-err/20 border-err/40 text-err animate-pulse"
+              : "bg-ground/60 border-surface-raised text-secondary hover:text-white"
+          }`}
+        >
+          {mic.isTranscribing ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : mic.isRecording ? (
+            <Square className="w-4 h-4" />
+          ) : (
+            <Mic className="w-4 h-4" />
+          )}
+        </button>
+        <button
           onClick={send}
-          disabled={busy || !input.trim()}
+          disabled={busy || micBusy || !input.trim()}
           className="px-4 rounded-xl bg-accent text-white disabled:opacity-40"
         >
           <Send className="w-4 h-4" />

@@ -37,7 +37,8 @@
     "audio": "Аудио",
     "practice": "Ежедневная практика",
     "linguaTutor": "Лингва-тьютор",
-    "clients": "Клиенты"
+    "clients": "Клиенты",
+    "prompter": "Суфлёр"
   },
   "onboarding": {
     "stepOf": "Шаг {{current}} из {{total}}",
@@ -1028,6 +1029,7 @@
       "localEngineSupertonic": "Supertonic (нейронный, 31 язык)",
       "localEnginePiper": "Piper (прежний)",
       "supertonicVoice": "Голос Supertonic",
+      "kittenVoice": "Голос Kitten",
       "downloadVoices": "Скачать голоса Supertonic (~384 МБ)",
       "downloadingVoices": "Скачивание… {{percent}}%",
       "rate": "Скорость речи",
@@ -1184,6 +1186,47 @@
       "emptyHint": "Поздоровайся — тьютор откроет первый цикл из твоего профиля.",
       "thinking": "поле настраивается…",
       "inputPlaceholder": "Напиши тьютору…"
+    },
+    "prompter": {
+      "title": "Суфлёр",
+      "subtitle": "Суфлёр за голосом на локальном STT",
+      "scriptLabel": "Сценарий",
+      "scriptPlaceholder": "Вставьте таблицу Markdown (| id | t | Реплика | B-roll | dur |) или lines.json...",
+      "uploadFile": "Загрузить файл",
+      "openStage": "Открыть сцену",
+      "linesCount": "Загружено {{count}} реплик",
+      "parseError": "Ошибка сценария: {{error}}",
+      "emptyHint": "Вставьте или загрузите сценарий для начала",
+      "settingsTitle": "Настройки суфлёра",
+      "mode": "Режим",
+      "modeVoice": "Голос (STT)",
+      "modeAuto": "Авто (по темпу)",
+      "modeManual": "Вручную",
+      "fontSize": "Размер шрифта",
+      "columnWidth": "Ширина колонки",
+      "maxWords": "Слов в строке",
+      "tempo": "Темп",
+      "leadTime": "Отсчёт (lead)",
+      "gapTime": "Пауза между репликами (gap)",
+      "anchors": "Якоря слов",
+      "mirror": "Зеркало",
+      "paused": "Пауза",
+      "playing": "Идёт",
+      "listening": "Слушаю…",
+      "waitingModel": "Ждём модель…",
+      "exit": "Выход",
+      "prev": "Назад",
+      "play": "Старт",
+      "pause": "Пауза",
+      "next": "Вперёд",
+      "restart": "С начала",
+      "slower": "Медленнее",
+      "faster": "Быстрее",
+      "hotkeyHint": "Space: старт/пауза · →/←/JK: реплика · R: с начала · +/-: шрифт · [/]: темп · M: зеркало · C: колонка · B: якоря · V/A: режим · Esc: выход",
+      "unitPx": "{{value}} px",
+      "unitCh": "{{value}} ch",
+      "unitTempo": "{{value}}x",
+      "unitSec": "{{value}} с"
     }
   },
   "footer": {
@@ -1682,6 +1725,7 @@
       "replaceWarning": "Правка практика будет заменена. Продолжить?",
       "replaceConfirm": "Заменить правку",
       "askUntil": "транскрипт до {{time}}",
+      "riskWarning": "Звучит риск: «{{phrase}}» — проверьте",
       "diagnosisWarning": "Похоже на диагноз: «{{phrase}}» — проверьте"
     },
     "memory": {
@@ -1765,6 +1809,18 @@
       "newChat": "Новый разговор",
       "chatPlaceholder": "Спросить по записям",
       "ask": "Спросить"
+    }
+  },
+  "micTranscribe": {
+    "start": "Голосовой ввод",
+    "stop": "Остановить запись",
+    "listening": "Слушаю… нажмите «стоп», когда закончите",
+    "transcribing": "Распознаю…",
+    "errors": {
+      "mic": "Не удалось получить доступ к микрофону.",
+      "appDir": "Не найдена папка приложения для записи: {{detail}}",
+      "write": "Не удалось сохранить запись: {{detail}}",
+      "transcribe": "Не удалось распознать речь: {{detail}}"
     }
   }
 }

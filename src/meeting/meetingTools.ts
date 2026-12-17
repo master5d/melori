@@ -38,3 +38,7 @@ export function askChipLine(p: AskProvenance, t: Translation): string {
 export function diagnosisWarning(phrase: string, t: Translation): string {
   return t("consult.session.diagnosisWarning", { phrase });
 }
+
+export function riskWarning(phrase: string, t: Translation): string {
+  return t("consult.session.riskWarning", { phrase });
+}

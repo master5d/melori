@@ -58,7 +58,14 @@ export const ECHO_MODULES: ModuleDef[] = [
     id: "vocal",
     titleKey: "shell.modules.vocal",
     icon: Music2,
-    sections: ["menVoice", "womenVoice", "voiceTraining", "handpan", "karaoke"],
+    sections: [
+      "menVoice",
+      "womenVoice",
+      "voiceTraining",
+      "handpan",
+      "karaoke",
+      "prompter",
+    ],
   },
   {
     id: "language",

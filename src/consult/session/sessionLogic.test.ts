@@ -13,6 +13,8 @@ import {
   editorNoteAfterRefresh,
   openEmailWithClipboard,
   speakerKey,
+  risksForSection,
+  risksForSegment,
   versionLabel,
 } from "./sessionLogic";
 
@@ -35,6 +37,24 @@ const v = (n: number) => ({
   template_id: "dap",
   parent: null,
   provenance: null,
+  risks: [],
+});
+
+describe("session risk placement", () => {
+  const psychosis = { phrase: "hear voices", kind: "psychosis" as const };
+  const harm = { phrase: "hurt them", kind: "harm_to_others" as const };
+  it("uses the section key to select note risks", () => {
+    const risk = { section: "data", ...psychosis };
+    const risks = [risk, { section: "assessment", ...harm }];
+    expect(risksForSection(risks, "data")).toEqual([risk]);
+    expect(risksForSection(risks, "plan")).toEqual([]);
+  });
+  it("uses the segment identifier to select transcript risks", () => {
+    const risk = { i: 17, ...psychosis };
+    const risks = [{ i: 4, ...harm }, risk];
+    expect(risksForSegment(risks, 17)).toEqual([risk]);
+    expect(risksForSegment(risks, 1)).toEqual([]);
+  });
 });
 
 describe("mailtoFor", () => {

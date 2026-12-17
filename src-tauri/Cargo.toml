@@ -8,7 +8,7 @@ license = "MIT"
 default-run = "echo"
 
 [workspace]
-members = ["crates/echo-config", "crates/echo-text", "crates/echo-audio", "crates/echo-core", "crates/echo-voice", "crates/echo-voice-local", "crates/echo-voice-supertonic", "crates/melori-consult"]
+members = ["crates/echo-config", "crates/echo-text", "crates/echo-audio", "crates/echo-core", "crates/echo-voice", "crates/echo-voice-local", "crates/echo-voice-supertonic", "crates/melori-consult", "crates/echo-history-mcp"]
 
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
@@ -98,8 +98,9 @@ tauri-specta = { version = "=2.0.0-rc.21", features = ["derive", "typescript"] }
 tauri-plugin-dialog = "2.6"
 speakrs = { version = "0.4.2", optional = true }
 tiny_http = "0.12"
-
-getrandom = { version = "0.3", features = ["std"] } # std: Error impls std::error::Error (was enabled only via speakrs/diarization)
+# std: `getrandom::Error` реализует std::error::Error только с ним (нужно `.context()` в agent_bridge/token.rs);
+# в сборке по умолчанию фичу молча включал speakrs, без диаризации (--no-default-features, ARM64) — нет.
+getrandom = { version = "0.3", features = ["std"] }
 
 [features]
 default = []

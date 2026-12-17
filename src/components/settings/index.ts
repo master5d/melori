@@ -16,6 +16,7 @@ export { AudioSettings } from "./audio/AudioSettings";
 export { CourseSettings } from "./course/CourseSettings";
 export { HandpanSettings } from "./handpan/HandpanSettings";
 export { KaraokeSettings } from "./karaoke/KaraokeSettings";
+export { PrompterSettings } from "./prompter/PrompterSettings";
 
 // Individual setting components
 export { MicrophoneSelector } from "./sound/MicrophoneSelector";

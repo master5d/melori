@@ -51,6 +51,26 @@ export interface NoteTemplate {
   builtin: boolean;
   sections: { key: string; title: string; guidance: string }[];
 }
+type RiskKind =
+  | "suicidal_ideation"
+  | "plan"
+  | "means"
+  | "harm_to_others"
+  | "psychosis";
+
+interface Risk {
+  phrase: string;
+  kind: RiskKind;
+}
+
+export interface NoteRisk extends Risk {
+  section: string;
+}
+
+export interface TranscriptRisk extends Risk {
+  i: number;
+}
+
 export interface SessionNote {
   n: number;
   created: string;
@@ -61,6 +81,16 @@ export interface SessionNote {
   parent: number | null;
   provenance: Provenance | null;
   warnings?: { section: string; phrase: string }[];
+  risks: NoteRisk[];
+}
+
+interface GeneratedNote {
+  note: Omit<SessionNote, "n" | "created" | "template_id"> & {
+    n: number | null;
+    created: string | null;
+    template_id: string | null;
+  };
+  stored: boolean;
 }
 export interface Provenance {
   model: string;
@@ -87,6 +117,7 @@ export interface NoteVersion {
   parent: number | null;
   provenance: Provenance | null;
   warnings?: { section: string; phrase: string }[];
+  risks: NoteRisk[];
 }
 export interface SessionAsk {
   at: string;
@@ -106,6 +137,7 @@ export interface SessionDetail {
     end_ms: number;
     text: string;
   }[];
+  transcript_risks: TranscriptRisk[];
   note: SessionNote | null;
   versions: NoteVersion[];
   asks: SessionAsk[];
@@ -460,7 +492,7 @@ export const consultApi = {
       `/api/clients/${encodeURIComponent(clientId)}/sessions/${encodeURIComponent(sessionId)}`,
     ),
   generateNote: (clientId: string, sessionId: string, templateId: string) =>
-    request<unknown>(
+    request<GeneratedNote>(
       "POST",
       `/api/clients/${encodeURIComponent(clientId)}/sessions/${encodeURIComponent(sessionId)}/notes:generate`,
       { template_id: templateId },

@@ -22,6 +22,7 @@ mod managers;
 pub mod meeting;
 mod monitor;
 mod platform;
+mod prompter;
 pub mod portable;
 mod progress;
 mod settings;
@@ -282,6 +283,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(transcription_manager.clone());
     app_handle.manage(history_manager.clone());
     app_handle.manage(tts_manager.clone());
+    app_handle.manage(crate::prompter::PrompterSession::default());
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -544,6 +546,7 @@ pub fn run(cli_args: CliArgs) {
             shortcut::change_tts_rate_setting,
             shortcut::change_local_tts_engine_setting,
             shortcut::change_supertonic_voice_setting,
+            shortcut::change_kitten_voice_setting,
             shortcut::change_fish_api_key_setting,
             shortcut::change_fish_model_id_setting,
             shortcut::change_fish_tts_model_setting,
@@ -646,6 +649,9 @@ pub fn run(cli_args: CliArgs) {
             commands::lingua::lingua_chat,
             commands::practice::practice_save_take,
             commands::practice::practice_takes,
+            commands::prompter::prompter_start,
+            commands::prompter::prompter_stop,
+            commands::prompter::prompter_status,
             commands::agent_bridge::agent_bridge_answer,
             commands::agent_bridge::agent_bridge_dismiss,
             commands::agent_bridge::agent_bridge_answers,

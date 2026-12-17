@@ -32,10 +32,11 @@ pub struct TranscriptionDetails {
 }
 
 /// Mirror of the real `TranscribeOpts`.
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 pub struct TranscribeOpts {
     pub word_timestamps: bool,
     pub emit_progress: bool,
+    pub language: Option<String>,
 }
 
 #[derive(Clone)]

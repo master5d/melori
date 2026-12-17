@@ -1,6 +1,12 @@
 import { useTranslation } from "react-i18next";
+import { riskWarning } from "@/meeting/meetingTools";
 import type { SessionDetail } from "../api";
-import { formatClock, markLabel, speakerKey } from "./sessionLogic";
+import {
+  formatClock,
+  markLabel,
+  risksForSegment,
+  speakerKey,
+} from "./sessionLogic";
 
 export function TranscriptTab({ detail }: { detail: SessionDetail }) {
   const { t } = useTranslation();
@@ -26,7 +32,17 @@ export function TranscriptTab({ detail }: { detail: SessionDetail }) {
                 ? ""
                 : t(`consult.session.${speakerKey(line.source)}`)}
             </span>
-            <p className="m-0 font-serif text-base text-primary">{line.text}</p>
+            <div>
+              <p className="m-0 font-serif text-base text-primary">{line.text}</p>
+              {risksForSegment(detail.transcript_risks, line.i).map((risk) => (
+                <p
+                  key={`${risk.kind}-${risk.phrase}`}
+                  className="mt-1 text-sm text-accent"
+                >
+                  {riskWarning(risk.phrase, t)}
+                </p>
+              ))}
+            </div>
           </article>
         ))
       )}

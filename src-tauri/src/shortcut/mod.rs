@@ -1467,6 +1467,16 @@ pub fn change_supertonic_voice_setting(app: AppHandle, value: String) -> Result<
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_kitten_voice_setting(app: AppHandle, value: String) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.kitten_voice = value;
+    settings::write_settings(&app, settings);
+    crate::voice_bridge::install_local_readback(&app);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_fish_api_key_setting(app: AppHandle, value: String) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.fish_api_key = echo_config::SecretString(value);

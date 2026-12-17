@@ -34,4 +34,4 @@ jobs:
       # full app crate is compiled by the pr-test-build / build workflows.
       - name: Run Rust tests (leaf crates, no ML linkage)
         working-directory: src-tauri
-        run: cargo test -p echo-config -p echo-text -p echo-audio -p echo-voice
+        run: cargo test -p echo-config -p echo-text -p echo-audio -p echo-voice -p echo-history-mcp

@@ -29,7 +29,7 @@ class FakeLLM:
         if "follow-up email" in messages[0]["content"]:
             return '{"subject":"Следующая встреча","body":"Договорились о следующем шаге."}'
         if response_format is not None:
-            return '{"data":"Session data.","assessment":"Working formulation.","plan":"Next step."}'
+            return '{"data":"Session data.","assessment":"Reports they hear voices.","plan":"Next step."}'
         return "Opinion text.\nCONVERGENCES:\n- shared view\nDIVERGENCES:\n- differing view"
 
 
@@ -64,13 +64,22 @@ def main() -> None:
         }).json()
         sess = c.post(f"/api/clients/{cid}/sessions", json={"meeting_type": "session"}).json()
         c.post(f"/api/clients/{cid}/sessions/{sess['id']}/transcript", json={
-            "segments": [{"source": "me", "start_ms": 0, "end_ms": 100, "text": "A session fact."}],
-            "duration_ms": 100,
+            "segments": [
+                {"source": "me", "start_ms": 0, "end_ms": 100, "text": "A session fact."},
+                {"source": "others", "start_ms": 100, "end_ms": 200, "text": "Не хочу жить."},
+            ],
+            "duration_ms": 200,
         })
         generated = c.post(f"/api/clients/{cid}/sessions/{sess['id']}/notes:generate", json={
             "template_id": "dap",
-        }).json()
-        fx["note_version"] = generated["note"]
+        })
+        generated.raise_for_status()
+        generated_note = generated.json()
+        fx["generate_note"] = generated_note
+        version = generated_note["note"]["n"]
+        note_version = c.get(f"/api/clients/{cid}/sessions/{sess['id']}/notes/{version}")
+        note_version.raise_for_status()
+        fx["note_version"] = note_version.json()
         fx["ask"] = c.post(f"/api/clients/{cid}/sessions/{sess['id']}/asks", json={
             "question": "What was discussed?", "segments": [{"source": "me", "start_ms": 0, "end_ms": 100, "text": "A session fact."}], "elapsed_ms": 100,
         }).json()

@@ -783,6 +783,12 @@ pub async fn consult_council(
         "ground_in_records": false,
     });
 
+    // Stream: connect + idle timeout, no total deadline (a council is ~12 sequential LLM
+    // calls streamed over SSE; a total timeout cuts it mid-council); a stalled engine or
+    // sidecar ends with an error, not a hang.
+    let client = echo_core::http::streaming_builder(echo_core::http::COUNCIL_STREAM_IDLE_TIMEOUT)
+        .build()
+        .map_err(|e| format!("council: failed to build HTTP client: {e}"))?;
     let request = if let Some(client_binding) = binding.get() {
         let base = engine
             .url()
@@ -799,23 +805,17 @@ pub async fn consult_council(
         }
         body["session_id"] = serde_json::Value::String(client_binding.session_id);
         let url = format!("{}/api/psych-council/stream", base.trim_end_matches('/'));
-        // A council is ~12 sequential LLM calls streamed over SSE: bound the connect and the
-        // silence between chunks, never the whole stream (a total timeout cuts it mid-council).
-        let request = reqwest::Client::builder()
-            .connect_timeout(std::time::Duration::from_secs(5))
-            .read_timeout(std::time::Duration::from_secs(180))
-            .build()
-            .map_err(|e| format!("council client unavailable: {e}"))?
-            .post(&url)
-            .header("X-Melori-Token", engine.token());
-        request
+        client.post(&url).header("X-Melori-Token", engine.token())
     } else {
         let url = format!("{echo_base}/api/psych-council/stream");
-        reqwest::Client::new().post(&url)
+        client.post(&url)
     };
 
     let resp = request.json(&body).send().await.map_err(|e| {
-        format!("council unavailable (is the wellbeing sidecar running at {echo_base}?): {e}")
+        format!(
+            "council unavailable (is the wellbeing sidecar running at {echo_base}?): {}",
+            echo_core::http::describe_error(&e)
+        )
     })?;
     if !resp.status().is_success() {
         return Err(format!("council request failed: {}", resp.status()));
@@ -827,7 +827,14 @@ pub async fn consult_council(
     // command used to return Ok regardless, so a failed council looked like a success
     let mut failure: Option<String> = None;
     while let Some(chunk) = stream.next().await {
-        let chunk = chunk.map_err(|e| format!("council stream error: {e}"))?;
+        let chunk = chunk.map_err(|e| {
+            let msg = format!(
+                "council stream error: {}",
+                echo_core::http::describe_error(&e)
+            );
+            log::warn!("{msg}");
+            msg
+        })?;
         buf.push_str(&String::from_utf8_lossy(&chunk));
         let (frames, rest) = split_frames(&buf);
         buf = rest;

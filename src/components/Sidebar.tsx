@@ -26,6 +26,7 @@ import {
   Gauge,
   Flame,
   UsersRound,
+  ScrollText,
 } from "lucide-react";
 import { ClientsPage } from "@/consult/ClientsPage";
 import { LinguaTutor } from "@/lingua/LinguaTutor";
@@ -48,6 +49,7 @@ import {
   CourseSettings,
   HandpanSettings,
   KaraokeSettings,
+  PrompterSettings,
   AudioSettings,
 } from "./settings";
 import {
@@ -266,6 +268,12 @@ export const SECTIONS_CONFIG = {
     labelKey: "sidebar.karaoke",
     icon: Music,
     component: KaraokeSettings,
+    enabled: () => true,
+  },
+  prompter: {
+    labelKey: "sidebar.prompter",
+    icon: ScrollText,
+    component: PrompterSettings,
     enabled: () => true,
   },
   clients: {

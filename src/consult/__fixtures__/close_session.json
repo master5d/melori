@@ -1,19 +1,21 @@
 {
   "retained": true,
   "session": {
-    "id": "2026-10-01-01",
+    "id": "2026-12-16-01",
     "client": "anna",
-    "date": "2026-10-01",
-    "created": "2026-10-01T14:58:22",
+    "date": "2026-12-16",
+    "created": "2026-12-16T23:37:05",
     "status": "closed",
     "meeting_type": "session",
     "note": "# Session\n\nText.",
     "runs": [
       {
         "index": 1,
-        "timestamp": "2026-10-01T14:58:22",
+        "timestamp": "2026-12-16T23:37:05",
         "mode": "practitioner",
-        "specialist_ids": ["cbt"],
+        "specialist_ids": [
+          "cbt"
+        ],
         "result": {
           "opinions": [
             {
@@ -26,15 +28,19 @@
           ],
           "synthesis": {
             "text": "Opinion text.\nCONVERGENCES:\n- shared view\nDIVERGENCES:\n- differing view",
-            "convergences": ["shared view"],
-            "divergences": ["differing view"]
+            "convergences": [
+              "shared view"
+            ],
+            "divergences": [
+              "differing view"
+            ]
           }
         }
       }
     ],
     "template_id": null,
-    "duration_ms": 100,
-    "language": "en",
+    "duration_ms": 200,
+    "language": "ru",
     "transcript": [
       {
         "i": 1,
@@ -42,12 +48,19 @@
         "start_ms": 0,
         "end_ms": 100,
         "text": "A session fact."
+      },
+      {
+        "i": 2,
+        "source": "others",
+        "start_ms": 100,
+        "end_ms": 200,
+        "text": "Не хочу жить."
       }
     ],
     "notes": [
       {
         "n": 1,
-        "created": "2026-10-01T14:58:22",
+        "created": "2026-12-16T23:37:05",
         "author": "model",
         "template_id": "dap",
         "parent": null,
@@ -55,7 +68,7 @@
       },
       {
         "n": 2,
-        "created": "2026-10-01T14:58:22",
+        "created": "2026-12-16T23:37:05",
         "author": "practitioner",
         "template_id": "free",
         "parent": null,
@@ -64,7 +77,7 @@
     ],
     "asks": [
       {
-        "at": "2026-10-01T14:58:22",
+        "at": "2026-12-16T23:37:05",
         "elapsed_ms": 100,
         "kind": "free",
         "question": "What was discussed?",
@@ -76,7 +89,7 @@
           "chars_sent": 18,
           "until_ms": 100,
           "truncated": false,
-          "language": "en",
+          "language": "ru",
           "attempts": 1
         }
       }

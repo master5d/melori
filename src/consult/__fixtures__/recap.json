@@ -1,8 +1,13 @@
 {
   "recap": {
-    "created": "2026-10-01T14:58:22",
-    "sessions": ["2026-10-01-01"],
-    "points": ["shared view", "differing view"],
+    "created": "2026-12-16T23:37:05",
+    "sessions": [
+      "2026-12-16-01"
+    ],
+    "points": [
+      "shared view",
+      "differing view"
+    ],
     "provenance": {
       "model": "local",
       "endpoint_local": true,

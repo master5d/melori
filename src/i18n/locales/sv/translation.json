@@ -37,7 +37,8 @@
     "audio": "Audio",
     "practice": "Daily Practice",
     "linguaTutor": "Lingua Tutor",
-    "clients": "Clients"
+    "clients": "Clients",
+    "prompter": "Prompter"
   },
   "onboarding": {
     "stepOf": "Step {{current}} of {{total}}",
@@ -998,6 +999,7 @@
       "localEngineSupertonic": "Supertonic (neural, 31 språk)",
       "localEnginePiper": "Piper (äldre)",
       "supertonicVoice": "Supertonic-röst",
+      "kittenVoice": "Kitten-röst",
       "downloadVoices": "Ladda ner Supertonic-röster (~384 MB)",
       "downloadingVoices": "Laddar ner… {{percent}}%",
       "rate": "Speaking rate",
@@ -1178,6 +1180,47 @@
       "emptyHint": "Say hello — the tutor will open the first cycle from your profile.",
       "thinking": "the field is tuning…",
       "inputPlaceholder": "Write to the tutor…"
+    },
+    "prompter": {
+      "title": "Prompter",
+      "subtitle": "Local speech-following teleprompter",
+      "scriptLabel": "Script",
+      "scriptPlaceholder": "Paste Markdown table (| id | t | text | broll | dur |) or lines.json here...",
+      "uploadFile": "Upload file",
+      "openStage": "Open Stage",
+      "linesCount": "Loaded {{count}} lines",
+      "parseError": "Script error: {{error}}",
+      "emptyHint": "Paste or upload a script to begin",
+      "settingsTitle": "Prompter Settings",
+      "mode": "Mode",
+      "modeVoice": "Voice (STT)",
+      "modeAuto": "Auto (Paced)",
+      "modeManual": "Manual",
+      "fontSize": "Font size",
+      "columnWidth": "Column width",
+      "maxWords": "Words per line",
+      "tempo": "Tempo",
+      "leadTime": "Countdown (lead)",
+      "gapTime": "Pause between lines (gap)",
+      "anchors": "Word anchors",
+      "mirror": "Mirror mode",
+      "paused": "Paused",
+      "playing": "Active",
+      "listening": "Listening...",
+      "waitingModel": "Waiting for model...",
+      "exit": "Exit",
+      "prev": "Previous",
+      "play": "Start",
+      "pause": "Pause",
+      "next": "Next",
+      "restart": "Restart",
+      "slower": "Slower",
+      "faster": "Faster",
+      "hotkeyHint": "Space: play/pause · Arrows/JK: line · R: restart · +/-: font · [/]: tempo · M: mirror · C: col · B: anchor · V/A: mode · Esc: exit",
+      "unitPx": "{{value}} px",
+      "unitCh": "{{value}} ch",
+      "unitTempo": "{{value}}x",
+      "unitSec": "{{value}} s"
     }
   },
   "footer": {
@@ -1670,6 +1713,7 @@
       "replaceWarning": "The practitioner edit will be replaced. Continue?",
       "replaceConfirm": "Replace edit",
       "askUntil": "transcript until {{time}}",
+      "riskWarning": "Risk mentioned: “{{phrase}}” — please check",
       "diagnosisWarning": "Looks like a diagnosis: “{{phrase}}” — please check"
     },
     "memory": {
@@ -1741,6 +1785,18 @@
       "newChat": "New conversation",
       "chatPlaceholder": "Ask about the records",
       "ask": "Ask"
+    }
+  },
+  "micTranscribe": {
+    "start": "Röstinmatning",
+    "stop": "Stoppa inspelning",
+    "listening": "Lyssnar… tryck på stopp när du är klar",
+    "transcribing": "Transkriberar…",
+    "errors": {
+      "mic": "Kunde inte komma åt mikrofonen.",
+      "appDir": "Hittade inte appmappen för inspelningen: {{detail}}",
+      "write": "Kunde inte spara inspelningen: {{detail}}",
+      "transcribe": "Taligenkänningen misslyckades: {{detail}}"
     }
   }
 }

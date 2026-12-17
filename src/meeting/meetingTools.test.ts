@@ -4,6 +4,7 @@ import {
   visibleAsks,
   askChipLine,
   diagnosisWarning,
+  riskWarning,
 } from "./meetingTools";
 
 describe("meeting tools", () => {
@@ -65,5 +66,12 @@ describe("meeting tools", () => {
     const t = (key: string, options?: Record<string, unknown>) =>
       `${key} ${String(options?.phrase ?? "")}`;
     expect(diagnosisWarning("синдром", t)).toContain("синдром");
+  });
+  it("passes the risk phrase to the risk warning translation", () => {
+    const t = (key: string, options?: Record<string, unknown>) =>
+      `${key} ${String(options?.phrase ?? "")}`;
+    expect(riskWarning("hear voices", t)).toBe(
+      "consult.session.riskWarning hear voices",
+    );
   });
 });

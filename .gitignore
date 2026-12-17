@@ -107,3 +107,5 @@ training/stress-lora/artifacts/
 # melori engine venv
 engine/.venv/
 __pycache__/
+# Рабочие деревья (свои и форка transcribe-rs: .worktrees/trs-*) — не исходник
+.worktrees/

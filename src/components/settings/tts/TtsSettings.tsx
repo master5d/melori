@@ -3,7 +3,13 @@ import { useTranslation } from "react-i18next";
 import { listen } from "@tauri-apps/api/event";
 import { commands, type ModelInfo, type VoiceInfo } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
-import { SUPERTONIC_VOICES, showSupertonicVoice } from "./localEngineOptions";
+import {
+  DEFAULT_KITTEN_VOICE,
+  KITTEN_VOICES,
+  SUPERTONIC_VOICES,
+  showKittenVoice,
+  showSupertonicVoice,
+} from "./localEngineOptions";
 
 const SUPERTONIC_MODEL_ID = "supertonic-3";
 
@@ -213,6 +219,26 @@ export const TtsSettings: FC = () => {
               </select>
             </>
           ))}
+        {showKittenVoice(settings.local_tts_engine) && (
+          <>
+            <label className="text-sm block">
+              {t("settings.tts.kittenVoice")}
+            </label>
+            <select
+              className="w-full bg-transparent border border-edge rounded p-2 text-sm"
+              value={settings.kitten_voice ?? DEFAULT_KITTEN_VOICE}
+              onChange={(e) =>
+                void updateSetting("kitten_voice", e.target.value)
+              }
+            >
+              {KITTEN_VOICES.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </>
+        )}
       </div>
 
       {/* Rate */}

@@ -37,7 +37,8 @@
     "audio": "Audio",
     "practice": "Daily Practice",
     "linguaTutor": "Lingua Tutor",
-    "clients": "Clients"
+    "clients": "Clients",
+    "prompter": "Prompter"
   },
   "onboarding": {
     "stepOf": "Step {{current}} of {{total}}",
@@ -998,6 +999,7 @@
       "localEngineSupertonic": "Supertonic（ニューラル、31言語）",
       "localEnginePiper": "Piper（旧式）",
       "supertonicVoice": "Supertonicの声",
+      "kittenVoice": "Kittenの声",
       "downloadVoices": "Supertonicの音声をダウンロード (~384 MB)",
       "downloadingVoices": "ダウンロード中… {{percent}}%",
       "rate": "Speaking rate",
@@ -1178,6 +1180,47 @@
       "emptyHint": "Say hello — the tutor will open the first cycle from your profile.",
       "thinking": "the field is tuning…",
       "inputPlaceholder": "Write to the tutor…"
+    },
+    "prompter": {
+      "title": "Prompter",
+      "subtitle": "Local speech-following teleprompter",
+      "scriptLabel": "Script",
+      "scriptPlaceholder": "Paste Markdown table (| id | t | text | broll | dur |) or lines.json here...",
+      "uploadFile": "Upload file",
+      "openStage": "Open Stage",
+      "linesCount": "Loaded {{count}} lines",
+      "parseError": "Script error: {{error}}",
+      "emptyHint": "Paste or upload a script to begin",
+      "settingsTitle": "Prompter Settings",
+      "mode": "Mode",
+      "modeVoice": "Voice (STT)",
+      "modeAuto": "Auto (Paced)",
+      "modeManual": "Manual",
+      "fontSize": "Font size",
+      "columnWidth": "Column width",
+      "maxWords": "Words per line",
+      "tempo": "Tempo",
+      "leadTime": "Countdown (lead)",
+      "gapTime": "Pause between lines (gap)",
+      "anchors": "Word anchors",
+      "mirror": "Mirror mode",
+      "paused": "Paused",
+      "playing": "Active",
+      "listening": "Listening...",
+      "waitingModel": "Waiting for model...",
+      "exit": "Exit",
+      "prev": "Previous",
+      "play": "Start",
+      "pause": "Pause",
+      "next": "Next",
+      "restart": "Restart",
+      "slower": "Slower",
+      "faster": "Faster",
+      "hotkeyHint": "Space: play/pause · Arrows/JK: line · R: restart · +/-: font · [/]: tempo · M: mirror · C: col · B: anchor · V/A: mode · Esc: exit",
+      "unitPx": "{{value}} px",
+      "unitCh": "{{value}} ch",
+      "unitTempo": "{{value}}x",
+      "unitSec": "{{value}} s"
     }
   },
   "footer": {
@@ -1670,6 +1713,7 @@
       "replaceWarning": "The practitioner edit will be replaced. Continue?",
       "replaceConfirm": "Replace edit",
       "askUntil": "transcript until {{time}}",
+      "riskWarning": "Risk mentioned: “{{phrase}}” — please check",
       "diagnosisWarning": "Looks like a diagnosis: “{{phrase}}” — please check"
     },
     "memory": {
@@ -1741,6 +1785,18 @@
       "newChat": "New conversation",
       "chatPlaceholder": "Ask about the records",
       "ask": "Ask"
+    }
+  },
+  "micTranscribe": {
+    "start": "音声入力",
+    "stop": "録音を停止",
+    "listening": "聞き取り中… 終わったら停止を押してください",
+    "transcribing": "文字起こし中…",
+    "errors": {
+      "mic": "マイクにアクセスできません。",
+      "appDir": "録音用のアプリフォルダーが見つかりません: {{detail}}",
+      "write": "録音を保存できませんでした: {{detail}}",
+      "transcribe": "音声認識に失敗しました: {{detail}}"
     }
   }
 }

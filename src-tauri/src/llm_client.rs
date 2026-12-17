@@ -96,10 +96,11 @@ fn build_headers(provider: &PostProcessProvider, api_key: &str) -> Result<Header
     Ok(headers)
 }
 
-/// Create an HTTP client with provider-specific headers
+/// Create an HTTP client with provider-specific headers. One-shot requests
+/// get a total deadline so a hung provider cannot hold a dictation forever.
 fn create_client(provider: &PostProcessProvider, api_key: &str) -> Result<reqwest::Client, String> {
     let headers = build_headers(provider, api_key)?;
-    reqwest::Client::builder()
+    echo_core::http::oneshot_builder(echo_core::http::LLM_REQUEST_TIMEOUT)
         .default_headers(headers)
         .build()
         .map_err(|e| format!("Failed to build HTTP client: {}", e))
@@ -191,7 +192,12 @@ pub async fn send_chat_completion_with_schema(
         .json(&request_body)
         .send()
         .await
-        .map_err(|e| format!("HTTP request failed: {}", e))?;
+        .map_err(|e| {
+            format!(
+                "HTTP request failed: {}",
+                echo_core::http::describe_error(&e)
+            )
+        })?;
 
     let status = response.status();
     if !status.is_success() {
@@ -205,10 +211,12 @@ pub async fn send_chat_completion_with_schema(
         ));
     }
 
-    let completion: ChatCompletionResponse = response
-        .json()
-        .await
-        .map_err(|e| format!("Failed to parse API response: {}", e))?;
+    let completion: ChatCompletionResponse = response.json().await.map_err(|e| {
+        format!(
+            "Failed to parse API response: {}",
+            echo_core::http::describe_error(&e)
+        )
+    })?;
 
     Ok(completion
         .choices
@@ -229,11 +237,12 @@ pub async fn fetch_models(
 
     let client = create_client(provider, &api_key)?;
 
-    let response = client
-        .get(&url)
-        .send()
-        .await
-        .map_err(|e| format!("Failed to fetch models: {}", e))?;
+    let response = client.get(&url).send().await.map_err(|e| {
+        format!(
+            "Failed to fetch models: {}",
+            echo_core::http::describe_error(&e)
+        )
+    })?;
 
     let status = response.status();
     if !status.is_success() {
@@ -247,10 +256,12 @@ pub async fn fetch_models(
         ));
     }
 
-    let parsed: serde_json::Value = response
-        .json()
-        .await
-        .map_err(|e| format!("Failed to parse response: {}", e))?;
+    let parsed: serde_json::Value = response.json().await.map_err(|e| {
+        format!(
+            "Failed to parse response: {}",
+            echo_core::http::describe_error(&e)
+        )
+    })?;
 
     let mut models = Vec::new();
 

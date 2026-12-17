@@ -1,6 +1,8 @@
-import React, { useRef, useState } from "react";
+import React, { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
+import { useMicTranscribe } from "@/hooks/useMicTranscribe";
+import { micErrorKey } from "@/hooks/micTranscribe";
 import { commands, type PhonemeReport, type ScoreReport } from "@/bindings";
 import { SettingsGroup, ToggleSwitch } from "@/components/ui";
 import { Input } from "@/components/ui/Input";
@@ -18,74 +20,20 @@ export const TutorSettings: React.FC = () => {
   const [report, setReport] = useState<PhonemeReport | null>(null);
   const [wordReport, setWordReport] = useState<ScoreReport | null>(null);
   const [unavailable, setUnavailable] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [isTranscribing, setIsTranscribing] = useState(false);
-  const [micError, setMicError] = useState(false);
-
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
-
   const tutorEnabled = getSetting("tutor_enabled") ?? false;
 
-  const startRecording = async () => {
-    setMicError(false);
+  const mic = useMicTranscribe({
+    fileName: "temp_tutor.webm",
+    language: lang === "ru" ? "ru" : "en",
+    onText: setSpoken,
+  });
+  const { isRecording, isTranscribing } = mic;
+
+  const startRecording = () => {
     setReport(null);
     setWordReport(null);
     setUnavailable(false);
-    chunksRef.current = [];
-    let stream: MediaStream | null = null;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const rec = new MediaRecorder(stream, { mimeType: "audio/webm" });
-      const activeStream = stream;
-      mediaRecorderRef.current = rec;
-      rec.ondataavailable = (e) => {
-        if (e.data.size > 0) chunksRef.current.push(e.data);
-      };
-      rec.onstop = async () => {
-        try {
-          await transcribe(new Blob(chunksRef.current, { type: "audio/webm" }));
-        } finally {
-          activeStream.getTracks().forEach((tr) => tr.stop());
-        }
-      };
-      rec.start();
-      setIsRecording(true);
-    } catch {
-      stream?.getTracks().forEach((tr) => tr.stop());
-      setMicError(true);
-    }
-  };
-
-  const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-    }
-  };
-
-  const transcribe = async (blob: Blob) => {
-    setIsTranscribing(true);
-    try {
-      const dir = await commands.getAppDirPath();
-      if (dir.status !== "ok") return;
-      const tempPath = `${dir.data}/temp_tutor.webm`;
-      const bytes = new Uint8Array(await blob.arrayBuffer());
-      const { writeFile } = await import("@tauri-apps/plugin-fs");
-      await writeFile(tempPath, bytes);
-      const res = await commands.transcribeFileToString(
-        tempPath,
-        lang === "ru" ? "ru" : "en",
-        null,
-        false,
-        null,
-        "plain",
-        null,
-      );
-      if (res.status === "ok") setSpoken(res.data.trim());
-    } finally {
-      setIsTranscribing(false);
-    }
+    void mic.start();
   };
 
   const handleScore = async () => {
@@ -153,7 +101,7 @@ export const TutorSettings: React.FC = () => {
 
           <div className="flex items-center gap-3">
             <Button
-              onClick={isRecording ? stopRecording : startRecording}
+              onClick={isRecording ? mic.stop : startRecording}
               className="py-3 bg-accent hover:bg-accent border-none"
             >
               {isRecording
@@ -171,9 +119,13 @@ export const TutorSettings: React.FC = () => {
               </span>
             )}
           </div>
-          {micError && (
+          {mic.error && (
             <div className="text-sm text-err">
-              {t("settings.tutor.micError")}
+              {mic.error.kind === "mic"
+                ? t("settings.tutor.micError")
+                : t(micErrorKey(mic.error.kind), {
+                    detail: mic.error.detail ?? "",
+                  })}
             </div>
           )}
 

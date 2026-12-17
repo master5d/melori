@@ -17,6 +17,7 @@ pub trait SettingsAccess: Send + Sync {
     fn set(&self, settings: AppSettings);
 }
 
+pub mod http;
 pub mod model;
 pub mod model_manifest;
 pub mod transcription;

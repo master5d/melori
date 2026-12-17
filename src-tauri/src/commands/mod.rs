@@ -8,6 +8,7 @@ pub mod lingua;
 pub mod meeting;
 pub mod models;
 pub mod practice;
+pub mod prompter;
 pub mod transcribe;
 pub mod transcription;
 pub mod tts;
@@ -111,15 +112,16 @@ pub fn open_recordings_folder(app: AppHandle) -> Result<(), String> {
 /// Grant the webview asset-protocol read access to a single user-picked file
 /// (e.g. the Karaoke "import audio" dialog). The static asset scope is empty;
 /// History playback is covered by the recordings-dir grant in setup().
+/// Only an existing regular media file (canonical path, symlinks resolved) is
+/// accepted — see `echo_config::ipc_guard::media_asset_path`.
 #[tauri::command]
 #[specta::specta]
 pub fn allow_asset_file(app: tauri::AppHandle, path: String) -> Result<(), String> {
-    let p = std::path::Path::new(&path);
-    if path.is_empty() || !p.exists() {
-        return Err(format!("file does not exist: {path}"));
-    }
+    // Raw path on purpose: the verbatim `\\?\` canonical form on Windows would
+    // not match the scope's own (dunce) canonicalization.
+    echo_config::ipc_guard::media_asset_path(&path)?;
     app.asset_protocol_scope()
-        .allow_file(p)
+        .allow_file(std::path::Path::new(&path))
         .map_err(|e| e.to_string())
 }
 

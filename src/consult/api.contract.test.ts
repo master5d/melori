@@ -13,6 +13,7 @@ import purgeReport from "./__fixtures__/purge_report.json";
 import revoke from "./__fixtures__/revoke.json";
 import templates from "./__fixtures__/templates.json";
 import sessionDetail from "./__fixtures__/session_detail.json";
+import generateNote from "./__fixtures__/generate_note.json";
 import noteVersion from "./__fixtures__/note_version.json";
 import emailDraft from "./__fixtures__/email_draft.json";
 import search from "./__fixtures__/search.json";
@@ -167,6 +168,29 @@ describe("consultApi engine contract", () => {
     expect(detail.versions[0].parent).toBeNull();
     expect(detail.versions[0].provenance?.input).toBe("transcript");
     expect(detail.email?.provenance?.input).toBe("note");
+  });
+  it("preserves risk flags for generated and stored notes and transcript segments", async () => {
+    const risk = {
+      section: "assessment",
+      phrase: "hear voices",
+      kind: "psychosis",
+    };
+    respond(generateNote);
+    const generated = await consultApi.generateNote("anna", sessionId, "dap");
+    expect(generated.note.risks).toEqual([risk]);
+    expect(generated.stored).toBe(true);
+
+    respond(sessionDetail);
+    const detail = await consultApi.sessionDetail("anna", sessionId);
+    expect(detail.note?.risks).toEqual([risk]);
+    expect(detail.versions[0].risks).toEqual([risk]);
+    expect(detail.transcript_risks).toEqual([
+      { i: 2, phrase: "Не хочу жить", kind: "suicidal_ideation" },
+    ]);
+
+    respond(noteVersion);
+    const historical = await consultApi.noteVersion("anna", sessionId, 1);
+    expect(historical.risks).toEqual([risk]);
   });
   it("types a template delete conflict with its client count", async () => {
     engineRequest.mockResolvedValue({

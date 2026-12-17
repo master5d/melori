@@ -4,7 +4,10 @@
       "real": "Анна",
       "kind": "client",
       "label": "⟦Клиент⟧",
-      "forms": ["Анна", "анн"],
+      "forms": [
+        "Анна",
+        "анн"
+      ],
       "status": "confirmed"
     }
   ],

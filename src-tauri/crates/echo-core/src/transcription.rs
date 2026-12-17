@@ -23,13 +23,17 @@ pub struct TranscriptionDetails {
     pub speakers: Option<Vec<SpeakerTurn>>,
 }
 
-#[derive(Clone, Copy, Default)]
+#[derive(Clone, Default)]
 pub struct TranscribeOpts {
     /// Request word-level timestamps from the engine (Whisper only).
     pub word_timestamps: bool,
     /// Emit `transcription-progress` events (set only by the file path; keeps the
     /// dictation hot path silent).
     pub emit_progress: bool,
+    /// Язык ЭТОГО вызова поверх `selected_language` из настроек (суфлёр: язык
+    /// сценария, а не язык диктовки — иначе английскую реплику whisper пишет
+    /// по-русски и сверка слов не сходится). `None` — как в настройках.
+    pub language: Option<String>,
 }
 use transcribe_rs::{
     onnx::{
@@ -554,7 +558,11 @@ impl TranscriptionManager {
 
         // Validate selected language against the model's supported languages.
         // If the language isn't supported, fall back to "auto" to prevent errors.
-        let validated_language = if settings.selected_language == "auto" {
+        let requested_language = opts
+            .language
+            .clone()
+            .unwrap_or_else(|| settings.selected_language.clone());
+        let validated_language = if requested_language == "auto" {
             "auto".to_string()
         } else {
             let is_supported = self
@@ -562,18 +570,16 @@ impl TranscriptionManager {
                 .get_model_info(&settings.selected_model)
                 .map(|info| {
                     info.supported_languages.is_empty()
-                        || info
-                            .supported_languages
-                            .contains(&settings.selected_language)
+                        || info.supported_languages.contains(&requested_language)
                 })
                 .unwrap_or(true);
 
             if is_supported {
-                settings.selected_language.clone()
+                requested_language.clone()
             } else {
                 warn!(
                     "Language '{}' not supported by current model, falling back to auto-detect",
-                    settings.selected_language
+                    requested_language
                 );
                 "auto".to_string()
             }
@@ -625,10 +631,7 @@ impl TranscriptionManager {
                             // Slavic-family or auto selections, then combined
                             // with the user's glossary (custom_words).
                             let initial_prompt = {
-                                const STEER_LANGS: &[&str] = &[
-                                    "auto", "ru", "uk", "be", "bg", "sr", "mk", "cs", "sk", "pl",
-                                    "sl", "hr",
-                                ];
+                                use echo_config::whisper_prompt::STEER_LANGS;
                                 let mut parts: Vec<String> = Vec::new();
                                 if STEER_LANGS.contains(&validated_language.as_str()) {
                                     // A concrete code-switched exemplar: Whisper
@@ -653,10 +656,39 @@ impl TranscriptionManager {
                                 }
                             };
 
+                            // Long non-Slavic audio: no prompt conditioning, or the decoder can
+                            // lock into unpunctuated 1–2-word segments (docs/whisper-long-form.md).
+                            // In auto mode the policy needs the language whisper.cpp will detect.
+                            let conditioning_language = if validated_language == "auto"
+                                && audio.len() > echo_config::whisper_prompt::WHISPER_WINDOW_SAMPLES
+                            {
+                                match whisper_engine.detect_language(&audio) {
+                                    Ok(lang) => lang,
+                                    Err(e) => {
+                                        warn!("Whisper language pre-detection failed: {}", e);
+                                        "auto".to_string()
+                                    }
+                                }
+                            } else {
+                                validated_language.clone()
+                            };
+                            let condition_on_previous_text =
+                                echo_config::whisper_prompt::whisper_conditions_on_previous_text(
+                                    &conditioning_language,
+                                    audio.len(),
+                                );
+                            info!(
+                                "Whisper: language {} ({} s), condition_on_previous_text={}",
+                                conditioning_language,
+                                audio.len() / 16_000,
+                                condition_on_previous_text
+                            );
+
                             let params = WhisperInferenceParams {
                                 language: whisper_language,
                                 translate: settings.translate_to_english,
                                 initial_prompt,
+                                condition_on_previous_text,
                                 timestamp_granularity: if opts.word_timestamps {
                                     Some(TimestampGranularity::Word)
                                 } else {

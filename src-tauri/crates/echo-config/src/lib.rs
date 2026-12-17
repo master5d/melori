@@ -1,14 +1,18 @@
 //! Pure, platform-agnostic shared config types for Echo.
 //! No Tauri, no I/O — safe to compile and test on any target (incl. Android).
+//! Exception: `ipc_guard` reads file metadata (stat/canonicalize) to validate
+//! webview-supplied paths; it never writes.
 use serde::de::{self, Visitor};
 use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
 use std::collections::HashMap;
 use std::fmt;
 
+pub mod ipc_guard;
 mod lang;
 mod phoneme_report;
 mod progress;
+pub mod whisper_prompt;
 
 pub use lang::Lang;
 pub use phoneme_report::{PhonemeCell, PhonemeReport, PhonemeStatus, WordPhonemes};
@@ -606,6 +610,9 @@ pub struct AppSettings {
     /// Supertonic voice style id (M1..M5, F1..F5).
     #[serde(default = "default_supertonic_voice")]
     pub supertonic_voice: String,
+    /// Kitten TTS voice id (expr-voice-{2..5}-{m,f}); used when local_tts_engine = "kitten".
+    #[serde(default = "default_kitten_voice")]
+    pub kitten_voice: String,
     /// Fish Audio cloud TTS tier. Empty key or model id = tier off.
     #[serde(default)]
     pub fish_api_key: SecretString,
@@ -1096,6 +1103,24 @@ pub fn default_supertonic_voice() -> String {
     "M1".to_string()
 }
 
+/// Kitten TTS voice ids as upstream KittenTTS lists them (`available_voices`
+/// in `kittentts/onnx_model.py`); the bundle's `voices.bin` carries these keys.
+pub const KITTEN_VOICES: &[&str] = &[
+    "expr-voice-2-m",
+    "expr-voice-2-f",
+    "expr-voice-3-m",
+    "expr-voice-3-f",
+    "expr-voice-4-m",
+    "expr-voice-4-f",
+    "expr-voice-5-m",
+    "expr-voice-5-f",
+];
+
+/// Must equal `echo_voice_local::kitten::DEFAULT_KITTEN_VOICE`.
+pub fn default_kitten_voice() -> String {
+    "expr-voice-3-m".to_string()
+}
+
 pub fn default_fish_tts_model() -> String {
     "s2.1-pro-free".to_string()
 }
@@ -1215,6 +1240,26 @@ mod tests {
         for input in ["ftp://x", "example.com", "https://", "javascript:alert(1)"] {
             assert!(normalize_model_mirror_url(input).is_err(), "{input}");
         }
+    }
+
+    #[test]
+    fn custom_provider_ships_unconfigured() {
+        // A fresh install must not point at anyone's private server or name a model
+        // the user never chose: the custom provider starts empty and the LLM step is
+        // skipped until the user fills in the address and model in Settings.
+        let custom = default_post_process_providers()
+            .into_iter()
+            .find(|p| p.id == "custom")
+            .expect("custom provider exists (id is load-bearing for stored configs)");
+        assert_eq!(custom.base_url, "");
+        assert!(custom.allow_base_url_edit);
+        assert_eq!(default_model_for_provider("custom"), "");
+        assert_eq!(
+            default_post_process_models()
+                .get("custom")
+                .map(String::as_str),
+            Some("")
+        );
     }
 
     #[test]
@@ -1467,6 +1512,7 @@ mod tests {
         let s: AppSettings = serde_json::from_value(min).unwrap();
         assert_eq!(s.local_tts_engine, "supertonic");
         assert_eq!(s.supertonic_voice, "M1");
+        assert_eq!(s.kitten_voice, "expr-voice-3-m");
     }
 
     #[test]
@@ -1482,6 +1528,7 @@ mod tests {
         let s: AppSettings = serde_json::from_value(v).unwrap();
         assert_eq!(s.local_tts_engine, "supertonic");
         assert_eq!(s.supertonic_voice, "M1");
+        assert_eq!(s.kitten_voice, "expr-voice-3-m");
     }
 
     #[test]
@@ -1501,5 +1548,13 @@ mod tests {
         assert_eq!(SUPERTONIC_VOICES.len(), 10);
         assert!(SUPERTONIC_VOICES.contains(&"M1"));
         assert!(SUPERTONIC_VOICES.contains(&"F5"));
+    }
+
+    #[test]
+    fn kitten_voices_list_is_eight_and_holds_default() {
+        assert_eq!(KITTEN_VOICES.len(), 8);
+        assert!(KITTEN_VOICES.contains(&"expr-voice-2-m"));
+        assert!(KITTEN_VOICES.contains(&"expr-voice-5-f"));
+        assert!(KITTEN_VOICES.contains(&default_kitten_voice().as_str()));
     }
 }

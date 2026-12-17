@@ -82,7 +82,10 @@ fn build_piper_engine(app: &AppHandle) -> Option<Box<dyn echo_voice::VoiceEngine
 /// downloaded `kitten-tts-mini-en` bundle. EN-only by design: the engine itself
 /// refuses Ru/Mixed, so it MUST NOT be the sole local engine for RU flows —
 /// `build_local_engine` keeps Piper/Supertonic as the fallback.
-fn build_kitten_engine(app: &AppHandle) -> Option<Box<dyn echo_voice::VoiceEngine>> {
+fn build_kitten_engine(
+    app: &AppHandle,
+    settings: &AppSettings,
+) -> Option<Box<dyn echo_voice::VoiceEngine>> {
     let espeak_bin = app
         .path()
         .resolve(
@@ -104,11 +107,21 @@ fn build_kitten_engine(app: &AppHandle) -> Option<Box<dyn echo_voice::VoiceEngin
     if !model_dir.join("model.onnx").exists() {
         return None;
     }
+    let voice = if echo_config::KITTEN_VOICES.contains(&settings.kitten_voice.as_str()) {
+        settings.kitten_voice.clone()
+    } else {
+        log::warn!(
+            "invalid kitten_voice '{}', using {}",
+            settings.kitten_voice,
+            echo_config::default_kitten_voice()
+        );
+        echo_config::default_kitten_voice()
+    };
     match echo_voice_local::kitten::KittenEngine::load(
         &model_dir,
         &espeak_bin,
         &espeak_data,
-        echo_voice_local::kitten::DEFAULT_KITTEN_VOICE,
+        &voice,
     ) {
         Ok(e) => Some(Box::new(e)),
         Err(e) => {
@@ -202,7 +215,7 @@ fn build_local_engine(
         ),
         // Kitten EN-only: многоязычный движок ОБЯЗАН стоять за ним per-call.
         "kitten" => (
-            build_kitten_engine(app),
+            build_kitten_engine(app, settings),
             build_supertonic_engine(app, settings).or_else(|| build_piper_engine(app)),
         ),
         _ => (
@@ -327,7 +340,7 @@ pub fn install_cloned_engine(app_handle: &AppHandle) {
 }
 
 /// (Re)build the local readback floor from current settings. Called at startup
-/// and whenever local_tts_engine / supertonic_voice change.
+/// and whenever local_tts_engine / supertonic_voice / kitten_voice change.
 pub fn install_local_readback(app_handle: &AppHandle) {
     let voice_settings = crate::settings::get_settings(app_handle);
     let mut local_settings = voice_settings.clone();

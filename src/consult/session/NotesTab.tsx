@@ -1,14 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SessionDetail, SessionNote } from "../api";
-import NoteView from "@/meeting/NoteView";
 import { ProvenanceChip } from "./ProvenanceChip";
 import {
   editorNoteAfterRefresh,
   parentFor,
+  risksForSection,
   versionLabel,
 } from "./sessionLogic";
-import { diagnosisWarning } from "@/meeting/meetingTools";
+import { diagnosisWarning, riskWarning } from "@/meeting/meetingTools";
+
+function NoteRisks({ note, section }: { note: SessionNote; section: string }) {
+  const { t } = useTranslation();
+  return risksForSection(note.risks, section).map((risk) => (
+    <span
+      key={`${risk.kind}-${risk.phrase}`}
+      className="mb-1 block text-sm text-accent"
+    >
+      {riskWarning(risk.phrase, t)}
+    </span>
+  ));
+}
 
 interface Props {
   clientId: string;
@@ -103,7 +115,22 @@ export function NotesTab({
       <section>
         {viewing ? (
           <div>
-            <NoteView note={{ ...viewing, stored: true } as never} />
+            <div className="mc-note-view">
+              {viewing.sections.map(([key, title]) => (
+                <section className="mc-sec" key={key}>
+                  <div className="mc-sec-title">{title}</div>
+                  <div className="mc-sec-body">{viewing.fields[key] ?? ""}</div>
+                  <NoteRisks note={viewing} section={key} />
+                  {(viewing.warnings ?? [])
+                    .filter((warning) => warning.section === key)
+                    .map((warning) => (
+                      <div className="mc-sec-warning" key={warning.phrase}>
+                        {diagnosisWarning(warning.phrase, t)}
+                      </div>
+                    ))}
+                </section>
+              ))}
+            </div>
             <div className="mt-5 flex flex-wrap gap-4">
               <button
                 type="button"
@@ -187,6 +214,7 @@ export function NotesTab({
                   <span className="mb-1 block font-serif text-lg text-primary">
                     {title}
                   </span>
+                  <NoteRisks note={editing} section={key} />
                   {(editing.warnings ?? [])
                     .filter((warning) => warning.section === key)
                     .map((warning) => (

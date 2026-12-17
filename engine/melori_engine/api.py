@@ -19,6 +19,7 @@ from melori_engine.practice import notes as note_engine
 from melori_engine.practice import analysis as analysis_engine
 from melori_engine.practice import asks as ask_engine
 from melori_engine.practice.diagnosis import find_diagnostic_phrases
+from melori_engine.practice.risk import find_risk_phrases, find_transcript_risks
 from melori_engine.practice import email as email_engine
 from melori_engine.practice import sessions as session_store
 from melori_engine.practice import store as st
@@ -228,13 +229,12 @@ def _session_detail(root, cid: str, sid: str) -> dict:
                          "status": s.status, "meeting_type": s.meeting_type, "template_id": s.template_id,
                          "duration_ms": s.duration_ms, "language": s.language},
             "transcript": [asdict(segment) for segment in s.transcript],
-            "note": ({"n": current.n, "created": current.created, "author": current.author,
-                      "template_id": current.template_id, "sections": [list(x) for x in current.sections],
-                      "fields": current.fields, "parent": current.parent,
-                      "provenance": current.provenance, "warnings": list(current.warnings)} if current else None),
+            "transcript_risks": find_transcript_risks(s.transcript),
+            "note": _note_response(current, current.sections, current.fields, current.provenance) if current else None,
             "versions": [{"n": n.n, "created": n.created, "author": n.author,
                           "template_id": n.template_id, "parent": n.parent,
-                          "provenance": n.provenance, "warnings": list(n.warnings)} for n in s.notes],
+                          "provenance": n.provenance, "warnings": list(n.warnings),
+                          "risks": find_risk_phrases(n.fields)} for n in s.notes],
             "email": session_store.read_email(session_store.session_dir(root, cid, sid)),
             "asks": s.asks, "runs": [asdict(run) for run in s.runs]}
 
@@ -698,7 +698,8 @@ def _note_response(note, sections, fields, provenance=None):
     return {"n": note.n if note else None, "created": note.created if note else None,
             "author": note.author if note else "model", "template_id": note.template_id if note else None,
             "sections": [list(x) for x in sections], "fields": dict(fields), "parent": note.parent if note else None,
-            "provenance": provenance, "warnings": list(note.warnings) if note else find_diagnostic_phrases(fields)}
+            "provenance": provenance, "warnings": list(note.warnings) if note else find_diagnostic_phrases(fields),
+            "risks": find_risk_phrases(fields)}
 
 
 @router.post("/api/clients/{cid}/sessions/{sid}/notes:generate")
