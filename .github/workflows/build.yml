@@ -351,6 +351,20 @@ jobs:
             '.bundle.linux.deb.files["/usr/lib/libonnxruntime.so"] = $so | .bundle.linux.deb.files["/usr/lib/libonnxruntime.so.1"] = $so1 | .bundle.linux.deb.files["/usr/lib/libonnxruntime.so.1.24.2"] = $sov' \
             src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
 
+      # No updater signing key in this repo yet: build without updater artifacts
+      # (latest.json + .sig) instead of failing on "failed to decode secret key".
+      # Add TAURI_SIGNING_PRIVATE_KEY(_PASSWORD) secrets before the first release
+      # that ships auto-update; this step then becomes a no-op.
+      - name: Disable updater artifacts when no signing key
+        shell: bash
+        env:
+          HAS_UPDATER_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY != '' }}
+        run: |
+          if [ "$HAS_UPDATER_KEY" != "true" ]; then
+            jq '.bundle.createUpdaterArtifacts = false' src-tauri/tauri.conf.json > tmp.json && mv tmp.json src-tauri/tauri.conf.json
+            echo "updater signing key absent: createUpdaterArtifacts=false"
+          fi
+
       - name: Build with Tauri
         uses: tauri-apps/tauri-action@v0
         env:
