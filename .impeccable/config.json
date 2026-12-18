@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": ["design/mockups/*.dc.html"],
+        "createdAt": "2026-12-18T18:30:11.665Z",
+        "reason": "DESIGN.md Identity: «страница бумажного рабочего журнала»; Rule 2: ground/surface for paper; design/tokens.json color.day.ground = #F4EFE6 (sanctioned palette, artboards only)"
+      }
+    ]
+  }
+}

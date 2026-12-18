@@ -186,12 +186,12 @@ export function ClientsPage() {
       ))}
       <header className="mt-7 flex items-end justify-between gap-6 border-b-2 border-rule-strong pb-[18px]">
         <div>
-          <div className="font-mono text-xs uppercase tracking-[0.08em] text-secondary">
-            {t("consult.journal.volume")}
-          </div>
-          <h1 className="mt-1 font-serif text-[52px] font-semibold leading-none text-primary">
+          <h1 className="font-serif text-[52px] font-semibold leading-none text-primary">
             {t("consult.clients.title")}
           </h1>
+          <div className="mt-1.5 font-mono text-xs text-secondary">
+            {t("consult.journal.volume")}
+          </div>
         </div>
         <button
           type="button"
