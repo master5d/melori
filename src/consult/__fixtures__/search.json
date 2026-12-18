@@ -7,7 +7,7 @@
       "label": "Заметка",
       "start_ms": null,
       "snippet": "# [[Session]]\n\nText.",
-      "score": -1.375e-06
+      "score": -1.375e-6
     },
     {
       "chunk_id": 1,
@@ -16,7 +16,7 @@
       "label": "",
       "start_ms": 0,
       "snippet": "Я: A [[session]] fact.\nКлиент: Не хочу жить.",
-      "score": -8.301886792452831e-07
+      "score": -8.301886792452831e-7
     }
   ],
   "index": {

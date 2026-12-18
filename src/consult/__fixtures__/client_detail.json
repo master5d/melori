@@ -6,11 +6,7 @@
     "created": "2026-12-16T23:37:05",
     "template_id": null,
     "consent": {
-      "permissions": [
-        "council",
-        "retain",
-        "transcript"
-      ],
+      "permissions": ["council", "retain", "transcript"],
       "date": "2026-09-27",
       "retain_days": 90,
       "template_version": null,
@@ -33,9 +29,7 @@
           "index": 1,
           "timestamp": "2026-12-16T23:37:05",
           "mode": "practitioner",
-          "specialist_ids": [
-            "cbt"
-          ],
+          "specialist_ids": ["cbt"],
           "result": {
             "opinions": [
               {
@@ -48,12 +42,8 @@
             ],
             "synthesis": {
               "text": "Opinion text.\nCONVERGENCES:\n- shared view\nDIVERGENCES:\n- differing view",
-              "convergences": [
-                "shared view"
-              ],
-              "divergences": [
-                "differing view"
-              ]
+              "convergences": ["shared view"],
+              "divergences": ["differing view"]
             }
           }
         }

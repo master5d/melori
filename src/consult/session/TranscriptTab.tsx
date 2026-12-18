@@ -33,7 +33,9 @@ export function TranscriptTab({ detail }: { detail: SessionDetail }) {
                 : t(`consult.session.${speakerKey(line.source)}`)}
             </span>
             <div>
-              <p className="m-0 font-serif text-base text-primary">{line.text}</p>
+              <p className="m-0 font-serif text-base text-primary">
+                {line.text}
+              </p>
               {risksForSegment(detail.transcript_risks, line.i).map((risk) => (
                 <p
                   key={`${risk.kind}-${risk.phrase}`}

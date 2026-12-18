@@ -39,18 +39,9 @@
     "author": "model",
     "template_id": "dap",
     "sections": [
-      [
-        "data",
-        "Данные"
-      ],
-      [
-        "assessment",
-        "Оценка"
-      ],
-      [
-        "plan",
-        "План"
-      ]
+      ["data", "Данные"],
+      ["assessment", "Оценка"],
+      ["plan", "План"]
     ],
     "fields": {
       "data": "Session data.",

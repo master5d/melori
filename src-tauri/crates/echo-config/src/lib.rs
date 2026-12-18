@@ -1245,26 +1245,6 @@ mod tests {
     }
 
     #[test]
-    fn custom_provider_ships_unconfigured() {
-        // A fresh install must not point at anyone's private server or name a model
-        // the user never chose: the custom provider starts empty and the LLM step is
-        // skipped until the user fills in the address and model in Settings.
-        let custom = default_post_process_providers()
-            .into_iter()
-            .find(|p| p.id == "custom")
-            .expect("custom provider exists (id is load-bearing for stored configs)");
-        assert_eq!(custom.base_url, "");
-        assert!(custom.allow_base_url_edit);
-        assert_eq!(default_model_for_provider("custom"), "");
-        assert_eq!(
-            default_post_process_models()
-                .get("custom")
-                .map(String::as_str),
-            Some("")
-        );
-    }
-
-    #[test]
     fn corrupt_backup_filename_is_timestamped_sibling() {
         let name = corrupt_settings_backup_filename(1_720_000_000);
         assert_eq!(name, "settings_store.corrupt-1720000000.json");

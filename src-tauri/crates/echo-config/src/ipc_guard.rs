@@ -83,7 +83,10 @@ mod tests {
         let d = scratch("ok");
         let f = d.join("Song.MP3");
         fs::write(&f, b"ID3").unwrap();
-        assert_eq!(media_asset_path(f.to_str().unwrap()).unwrap(), f.canonicalize().unwrap());
+        assert_eq!(
+            media_asset_path(f.to_str().unwrap()).unwrap(),
+            f.canonicalize().unwrap()
+        );
     }
 
     // Атаки ниже до правки проходили: `allow_asset_file` проверял только `exists()`.
@@ -132,7 +135,10 @@ mod tests {
             d.display(),
             sep = std::path::MAIN_SEPARATOR
         );
-        assert_eq!(media_asset_path(&ok).unwrap(), d.join("a.wav").canonicalize().unwrap());
+        assert_eq!(
+            media_asset_path(&ok).unwrap(),
+            d.join("a.wav").canonicalize().unwrap()
+        );
     }
 
     #[cfg(unix)]

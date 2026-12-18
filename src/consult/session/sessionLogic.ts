@@ -10,7 +10,10 @@ import type {
 
 type Translation = (key: string, options?: any) => string;
 
-export function risksForSection(risks: NoteRisk[], section: string): NoteRisk[] {
+export function risksForSection(
+  risks: NoteRisk[],
+  section: string,
+): NoteRisk[] {
   return risks.filter((risk) => risk.section === section);
 }
 

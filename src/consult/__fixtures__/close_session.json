@@ -13,9 +13,7 @@
         "index": 1,
         "timestamp": "2026-12-16T23:37:05",
         "mode": "practitioner",
-        "specialist_ids": [
-          "cbt"
-        ],
+        "specialist_ids": ["cbt"],
         "result": {
           "opinions": [
             {
@@ -28,12 +26,8 @@
           ],
           "synthesis": {
             "text": "Opinion text.\nCONVERGENCES:\n- shared view\nDIVERGENCES:\n- differing view",
-            "convergences": [
-              "shared view"
-            ],
-            "divergences": [
-              "differing view"
-            ]
+            "convergences": ["shared view"],
+            "divergences": ["differing view"]
           }
         }
       }

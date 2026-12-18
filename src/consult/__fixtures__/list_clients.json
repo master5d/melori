@@ -6,11 +6,7 @@
     "created": "2026-12-16T23:37:05",
     "template_id": null,
     "consent": {
-      "permissions": [
-        "council",
-        "retain",
-        "transcript"
-      ],
+      "permissions": ["council", "retain", "transcript"],
       "date": "2026-09-27",
       "retain_days": 90,
       "template_version": null,
