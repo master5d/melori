@@ -1,0 +1,16 @@
+{
+  "subject": "Следующая встреча",
+  "body": "Договорились о следующем шаге.",
+  "author": "model",
+  "from_note": 1,
+  "created": "2026-12-16T23:37:05",
+  "provenance": {
+    "model": "local",
+    "endpoint_local": true,
+    "input": "note",
+    "chars_sent": 74,
+    "language": "ru",
+    "attempts": 1
+  },
+  "opened_in_mail_at": null
+}

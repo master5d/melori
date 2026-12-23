@@ -1,0 +1,29 @@
+{
+  "results": [
+    {
+      "chunk_id": 2,
+      "session_id": "2026-12-16-01",
+      "kind": "note",
+      "label": "Заметка",
+      "start_ms": null,
+      "snippet": "# [[Session]]\n\nText.",
+      "score": -1.375e-6
+    },
+    {
+      "chunk_id": 1,
+      "session_id": "2026-12-16-01",
+      "kind": "transcript",
+      "label": "",
+      "start_ms": 0,
+      "snippet": "Я: A [[session]] fact.\nКлиент: Не хочу жить.",
+      "score": -8.301886792452831e-7
+    }
+  ],
+  "index": {
+    "sessions": 1,
+    "chunks": 3,
+    "vectors_missing": 3,
+    "meaning_available": false,
+    "meaning_error": null
+  }
+}

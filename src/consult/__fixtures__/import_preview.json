@@ -1,0 +1,64 @@
+{
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "duplicate": false,
+  "date": "2024-03-14",
+  "date_source": "document",
+  "needs_check": false,
+  "speakers": {
+    "Анна": 2,
+    "Я": 2
+  },
+  "lines": [
+    {
+      "speaker": "Анна",
+      "start_ms": null,
+      "text": "архивная реплика"
+    },
+    {
+      "speaker": "Я",
+      "start_ms": null,
+      "text": "ответ"
+    },
+    {
+      "speaker": "Анна",
+      "start_ms": null,
+      "text": "продолжение"
+    },
+    {
+      "speaker": "Я",
+      "start_ms": null,
+      "text": "согласен"
+    }
+  ],
+  "kind": "docx",
+  "segments": [
+    {
+      "i": 1,
+      "source": "others",
+      "start_ms": 0,
+      "end_ms": 0,
+      "text": "архивная реплика"
+    },
+    {
+      "i": 2,
+      "source": "others",
+      "start_ms": 1000,
+      "end_ms": 1000,
+      "text": "ответ"
+    },
+    {
+      "i": 3,
+      "source": "others",
+      "start_ms": 2000,
+      "end_ms": 2000,
+      "text": "продолжение"
+    },
+    {
+      "i": 4,
+      "source": "others",
+      "start_ms": 3000,
+      "end_ms": 3000,
+      "text": "согласен"
+    }
+  ]
+}

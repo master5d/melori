@@ -1,0 +1,17 @@
+[package]
+name = "echo-history-mcp"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Read-only MCP server (stdio) over Echo's local dictation history"
+
+# No MCP SDK: the stdio transport is newline-delimited JSON-RPC 2.0, handled in
+# src/server.rs. Every dependency below is already in src-tauri/Cargo.lock.
+[dependencies]
+rusqlite = { version = "0.37", features = ["bundled"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+dirs = "6"
+
+[dev-dependencies]
+tempfile = "3"
